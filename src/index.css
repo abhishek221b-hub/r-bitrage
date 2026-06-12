@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply bg-ink-950 font-sans text-slate-200 antialiased;
+    background-image:
+      radial-gradient(1100px 520px at 85% -10%, rgba(139, 92, 246, 0.13), transparent 60%),
+      radial-gradient(900px 480px at -10% 0%, rgba(52, 211, 153, 0.10), transparent 55%),
+      radial-gradient(700px 500px at 50% 110%, rgba(34, 211, 238, 0.07), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-saver/30 text-white;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply rounded-2xl border border-white/[0.08] bg-white/[0.04] shadow-card backdrop-blur-xl;
+  }
+  .glass-hover {
+    @apply transition-colors duration-200 hover:border-white/[0.16] hover:bg-white/[0.06];
+  }
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saver/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Print: report only, light paper ───────────────────────── */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+  .print-area .glass {
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .print-area,
+  .print-area * {
+    color: #0f172a !important;
+  }
+  .print-area .print-keep-color {
+    color: inherit !important;
+  }
+}

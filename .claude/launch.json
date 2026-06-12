@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rupeewise",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "/Users/abhishek221b/Downloads/untitled folder/rupeewise",
+      "port": 5173
+    }
+  ]
+}
