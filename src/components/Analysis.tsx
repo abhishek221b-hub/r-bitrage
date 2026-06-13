@@ -77,12 +77,10 @@ export function Analysis({
             <Wallet className="h-4 w-4 text-accent-cyan" aria-hidden="true" /> Current spend
           </div>
           <p className="font-display text-3xl font-bold text-surface-950">
-            {formatINR(summary.localTotalINR)}
+            {inrToLocal(summary.localTotalINR, residence)}
             <span className="text-sm font-normal text-surface-500">/{period}</span>
           </p>
-          <p className="mt-1 text-sm text-surface-500">
-            {inrToLocal(summary.localTotalINR, residence)} in {COUNTRIES[residence].currency}
-          </p>
+          <p className="mt-1 text-sm text-surface-500">{formatINR(summary.localTotalINR)} in INR</p>
         </div>
 
         <div className="glass animate-fade-up relative overflow-hidden border-saver/25 p-5" style={{ animationDelay: "60ms" }}>
@@ -91,11 +89,11 @@ export function Analysis({
             <Gem className="h-4 w-4" aria-hidden="true" /> Potential savings
           </div>
           <p className="font-display text-3xl font-bold text-saver">
-            {formatINR(summary.totalSavingsINR)}
+            {inrToLocal(summary.totalSavingsINR, residence)}
             <span className="text-sm font-normal text-saver/50">/{period}</span>
           </p>
           <p className="mt-1 text-sm text-surface-500">
-            {inrToLocal(summary.totalSavingsINR, residence)} · −{Math.round(summary.savingsPct)}% of spend
+            {formatINR(summary.totalSavingsINR)} · −{Math.round(summary.savingsPct)}% of spend
           </p>
         </div>
 

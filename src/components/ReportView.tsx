@@ -59,31 +59,31 @@ export function ReportView({ analyses, residence, billing, onBack }: ReportViewP
               <Wallet className="h-4 w-4" aria-hidden="true" /> Current spend
             </div>
             <p className="font-display text-2xl font-bold text-surface-950">
-              {formatINR(summary.localTotalINR)}
+              {inrToLocal(summary.localTotalINR, residence)}
               <span className="text-sm font-normal text-surface-500">/{period}</span>
             </p>
-            <p className="text-sm text-surface-500">{inrToLocal(summary.localTotalINR, residence)}</p>
+            <p className="text-sm text-surface-500">{formatINR(summary.localTotalINR)} in INR</p>
           </div>
           <div className="glass p-5">
             <div className="mb-2 flex items-center gap-2 text-sm text-surface-600">
               <Zap className="h-4 w-4" aria-hidden="true" /> Optimized spend
             </div>
             <p className="font-display text-2xl font-bold text-surface-950">
-              {formatINR(summary.optimizedTotalINR)}
+              {inrToLocal(summary.optimizedTotalINR, residence)}
               <span className="text-sm font-normal text-surface-500">/{period}</span>
             </p>
-            <p className="text-sm text-surface-500">{inrToLocal(summary.optimizedTotalINR, residence)}</p>
+            <p className="text-sm text-surface-500">{formatINR(summary.optimizedTotalINR)} in INR</p>
           </div>
           <div className="glass border-saver/30 p-5">
             <div className="mb-2 flex items-center gap-2 text-sm text-saver print-keep-color">
               <Gem className="h-4 w-4" aria-hidden="true" /> You save
             </div>
             <p className="font-display text-2xl font-bold text-saver print-keep-color">
-              {formatINR(summary.totalSavingsINR)}
+              {inrToLocal(summary.totalSavingsINR, residence)}
               <span className="text-sm font-normal opacity-70">/{period}</span>
             </p>
             <p className="text-sm text-surface-500">
-              {inrToLocal(summary.totalSavingsINR, residence)} · −{Math.round(summary.savingsPct)}%
+              {formatINR(summary.totalSavingsINR)} · −{Math.round(summary.savingsPct)}%
             </p>
           </div>
         </div>
@@ -132,7 +132,7 @@ export function ReportView({ analyses, residence, billing, onBack }: ReportViewP
                         {a.indiaPrice != null ? formatMoney(a.indiaPrice, a.indiaCurrency) : "—"}
                       </td>
                       <td className={`px-3 py-3 font-medium ${win ? "text-saver print-keep-color" : "text-surface-500"}`}>
-                        {win ? formatINR(a.savingsINR) : "—"}
+                        {win ? inrToLocal(a.savingsINR, residence) : "—"}
                       </td>
                       <td className="px-6 py-3 text-surface-600">{v.label}</td>
                     </tr>

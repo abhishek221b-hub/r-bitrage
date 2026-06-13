@@ -32,12 +32,10 @@ export function CountryPicker({
             type="button"
             onClick={() => onChange(code)}
             aria-pressed={active}
-            className={`focus-ring flex cursor-pointer items-center gap-1.5 font-medium transition-colors duration-200 ${pad} ${
+            className={`focus-ring flex cursor-pointer items-center gap-1.5 rounded-lg font-semibold transition-all duration-200 ${pad} ${
               active
-                ? code === "IN"
-                  ? "liquid-glass rounded-lg text-saver"
-                  : "liquid-glass rounded-lg text-surface-950"
-                : "text-surface-500 hover:text-surface-800"
+                ? "bg-gradient-to-br from-saver to-accent-cyan text-white shadow-[0_4px_14px_-3px_rgba(16,185,129,0.5)] ring-1 ring-white/40"
+                : "text-surface-500 hover:bg-surface-100 hover:text-surface-900"
             }`}
           >
             <Flag code={code} className={size === "sm" ? "h-3 w-5" : "h-3.5 w-5"} />

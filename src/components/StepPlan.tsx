@@ -22,7 +22,8 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
     items: summary.switchable.filter((a) => a.service.switchMethod === method),
   })).filter((g) => g.items.length > 0);
 
-  const anyVpn = byMethod.some((g) => SWITCH_METHOD_META[g.method].needsVpn);
+  const anyIP = byMethod.some((g) => SWITCH_METHOD_META[g.method].needsIndiaIP);
+  const yearlyINR = summary.totalSavingsINR * (billing === "monthly" ? 12 : 1);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pb-28 pt-10">
@@ -40,13 +41,12 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
         <div>
           <p className="eyebrow">Total opportunity</p>
           <p className="mt-1 font-display text-4xl font-bold text-saver">
-            {formatINR(summary.totalSavingsINR)}
+            {inrToLocal(summary.totalSavingsINR, residence)}
             <span className="text-base font-normal text-saver/50"> /{period}</span>
           </p>
           <p className="mt-1 text-sm text-surface-600">
-            {inrToLocal(summary.totalSavingsINR, residence)} · across {summary.switchable.length} switchable
-            service{summary.switchable.length === 1 ? "" : "s"} ·{" "}
-            {formatINR(summary.totalSavingsINR * (billing === "monthly" ? 12 : 1))}/year
+            {formatINR(summary.totalSavingsINR)} in INR · across {summary.switchable.length} switchable
+            service{summary.switchable.length === 1 ? "" : "s"} · {inrToLocal(yearlyINR, residence)}/year
           </p>
         </div>
         <button onClick={() => window.print()} className="btn-primary shrink-0">
@@ -64,10 +64,10 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
             { icon: CreditCard, t: "An Indian billing address", d: "For the account/store region and card verification." },
             {
               icon: Wifi,
-              t: anyVpn ? "An India IP" : "An India IP (sometimes)",
-              d: anyVpn
-                ? "A VPN set to India for the few services that check location at sign-up."
-                : "Only needed for store/web sign-ups — none of your switchable services need it.",
+              t: "An Indian IP at sign-up",
+              d: anyIP
+                ? "A few store/web services read your location when you switch — easiest done while you're in India."
+                : "None of your switchable services check location — no India IP needed.",
             },
           ].map(({ icon: Icon, t, d }) => (
             <div key={t} className="flex items-start gap-3">
@@ -110,13 +110,13 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {meta.needsVpn && (
+                    {meta.needsIndiaIP && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-accent-amber/40 bg-accent-amber/10 px-2.5 py-1 text-xs font-medium text-accent-amber">
-                        <Globe className="h-3 w-3" aria-hidden="true" /> VPN at sign-up
+                        <Globe className="h-3 w-3" aria-hidden="true" /> India IP at sign-up
                       </span>
                     )}
                     <span className="rounded-full border border-saver/30 bg-saver/10 px-2.5 py-1 text-xs font-medium text-saver">
-                      save {formatINR(groupSavings)}/{period === "month" ? "mo" : "yr"}
+                      save {inrToLocal(groupSavings, residence)}/{period === "month" ? "mo" : "yr"}
                     </span>
                   </div>
                 </div>
@@ -127,7 +127,7 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
                       <BrandIcon slug={a.service.iconSlug} monogram={a.service.monogram} color={a.service.brandColor} size={28} />
                       <span className="text-sm font-medium text-surface-950">{a.service.name}</span>
                       <span className="text-xs text-surface-500">{a.plan.label}</span>
-                      <span className="text-sm font-semibold text-saver">+{formatINR(a.savingsINR)}</span>
+                      <span className="text-sm font-semibold text-saver">+{inrToLocal(a.savingsINR, residence)}</span>
                     </li>
                   ))}
                 </ul>
@@ -190,7 +190,7 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
             </p>
             <ul className="mt-3 space-y-1.5 text-sm text-surface-600">
               {[
-                "Using a VPN to impersonate a location you have no ties to may breach a provider's terms of service and, in places, the law.",
+                "Don't misrepresent your location or residency. Use these methods only where you have genuine ties to India — faking it can breach a provider's terms and, in places, the law.",
                 "Always follow each provider's terms, your tax obligations, and applicable local laws. When unsure, don't switch.",
                 "Prices and rules change — re-verify on the provider's site. This is not legal, tax, or financial advice.",
               ].map((t) => (

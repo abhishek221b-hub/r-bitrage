@@ -1,6 +1,7 @@
 import { ArrowRight, Compass } from "lucide-react";
 import { COUNTRIES, RESIDENCE_COUNTRIES, type CountryCode } from "@/data/countries";
 import { SERVICES, PRICES_LAST_VERIFIED } from "@/data/services";
+import { ComparisonTable } from "./ComparisonTable";
 import { Flag } from "./Flag";
 
 interface StepCountryProps {
@@ -99,6 +100,8 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
+
+      <ComparisonTable country={value ?? "US"} />
     </div>
   );
 }

@@ -22,6 +22,11 @@ import {
   siX,
   siLinkedin,
   siCoursera,
+  siApple,
+  siAudible,
+  siTidal,
+  siStrava,
+  siCrunchyroll,
   type SimpleIcon,
 } from "simple-icons";
 
@@ -48,6 +53,11 @@ const ICONS: Record<string, SimpleIcon> = {
   x: siX,
   linkedin: siLinkedin,
   coursera: siCoursera,
+  apple: siApple,
+  audible: siAudible,
+  tidal: siTidal,
+  strava: siStrava,
+  crunchyroll: siCrunchyroll,
 };
 
 interface CustomIcon {

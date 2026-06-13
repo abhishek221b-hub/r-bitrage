@@ -29,6 +29,10 @@ export interface Plan {
   label: string;
   /** Optional one-line descriptor shown under the tier. */
   blurb?: string;
+  /** Tier sold only in India (no equivalent in other markets). */
+  indiaOnly?: boolean;
+  /** Caveat surfaced as a flag, e.g. usage caps or reduced quality. */
+  limitation?: string;
   prices: Partial<Record<CountryCode, PricePoint>>;
 }
 
@@ -62,23 +66,23 @@ export const CATEGORY_META: Record<Category, { label: string; description: strin
 
 export const SWITCH_METHOD_META: Record<
   SwitchMethod,
-  { label: string; summary: string; steps: string[]; needsVpn: boolean }
+  { label: string; summary: string; steps: string[]; needsIndiaIP: boolean }
 > = {
   "store-region": {
     label: "Change your app-store country",
     summary: "Google Play / Play Store billing follows your account country, changeable once a year.",
-    needsVpn: true,
+    needsIndiaIP: true,
     steps: [
-      "Connect to an Indian server on your VPN (or do this on your next trip to India) so you have an Indian IP.",
+      "Set this up while you're in India — an Indian IP address is required at the moment you switch the country.",
       "Google Play → Account → Country & profiles → add India. You'll need an Indian payment method on file.",
       "Add an Indian debit/credit card or UPI as the payment method.",
-      "Subscribe at Indian pricing. It keeps working globally — no VPN needed day to day.",
+      "Subscribe at Indian pricing. It keeps working globally afterwards.",
     ],
   },
   "account-region": {
     label: "Switch your Apple ID / account region",
     summary: "Apple & Adobe tie pricing to the account's store region; changing it requires a reset.",
-    needsVpn: false,
+    needsIndiaIP: false,
     steps: [
       "Cancel active subscriptions on the account and spend any remaining store credit.",
       "Settings → your name → Media & Purchases → View Account → Country/Region → India (needs an Indian address + payment method). For Adobe, subscribe via adobe.com/in.",
@@ -88,10 +92,10 @@ export const SWITCH_METHOD_META: Record<
   },
   "web-billing": {
     label: "Set your billing country at web checkout",
-    summary: "Price is decided by your billing country / IP when you subscribe on the website.",
-    needsVpn: true,
+    summary: "Price is decided by your billing country at sign-up, so set it up from India.",
+    needsIndiaIP: true,
     steps: [
-      "Connect your VPN to India (or subscribe while you're physically in India) so checkout sees an Indian location.",
+      "Subscribe while you're in India — an Indian IP address is required so checkout reads an Indian location.",
       "Set your account / billing country to India in profile settings.",
       "Pay with an Indian card or UPI.",
       "Same account and features — just billed at the Indian rate.",
@@ -99,8 +103,8 @@ export const SWITCH_METHOD_META: Record<
   },
   "key-redeem": {
     label: "Buy an Indian subscription key",
-    summary: "No VPN needed — purchase from the Indian store and redeem on your existing account.",
-    needsVpn: false,
+    summary: "No location needed — purchase from the Indian store and redeem on your existing account.",
+    needsIndiaIP: false,
     steps: [
       "Buy the subscription (or an activation key) from the Indian store, e.g. microsoft.com/en-in, or a trusted Indian retailer.",
       "Pay with an Indian card or UPI.",
@@ -111,13 +115,13 @@ export const SWITCH_METHOD_META: Record<
   none: {
     label: "No action — globally priced",
     summary: "This service costs the same everywhere; there's nothing to optimize.",
-    needsVpn: false,
+    needsIndiaIP: false,
     steps: [],
   },
   geo: {
     label: "Keep local — geo-blocked",
     summary: "Actively region-enforced or tied to local benefits; switching breaks it or violates terms.",
-    needsVpn: false,
+    needsIndiaIP: false,
     steps: [],
   },
 };
@@ -147,7 +151,7 @@ export const SERVICES: Service[] = [
     geoBlocked: false,
     switchMethod: "store-region",
     hurdleNotes:
-      "Account country must match your payment method. Switching to India needs an Indian card/UPI and an India IP at the moment of switching. Playback then works worldwide — no day-to-day VPN.",
+      "Account country must match your payment method. Switching to India needs an Indian card/UPI and an Indian IP at the moment of switching. Playback then works worldwide.",
     howTo: [
       "Open Spotify Account settings → change country to India (needs an India IP at the moment).",
       "Add an Indian payment method (UPI, Indian card).",
@@ -228,6 +232,14 @@ export const SERVICES: Service[] = [
         blurb: "4K · 4 screens",
         prices: { IN: INR(649), US: USD(24.99), UK: GBP(18.99), DE: EUR(19.99), CA: CAD(23.99) },
       },
+      {
+        id: "mobile",
+        label: "Mobile",
+        blurb: "480p · 1 device",
+        indiaOnly: true,
+        limitation: "India-only tier — 480p, phone/tablet only, single device. No equivalent abroad.",
+        prices: { IN: INR(149) },
+      },
     ],
   },
   {
@@ -241,7 +253,7 @@ export const SERVICES: Service[] = [
     geoBlocked: false,
     switchMethod: "store-region",
     hurdleNotes:
-      "Billing follows your Google Play country (changeable once a year, needs an Indian payment method and an India IP when switching). One of the biggest arbitrage wins — includes YouTube Music.",
+      "Billing follows your Google Play country (changeable once a year, needs an Indian payment method and an Indian IP when switching). One of the biggest arbitrage wins — includes YouTube Music.",
     plans: [
       {
         id: "individual",
@@ -287,7 +299,7 @@ export const SERVICES: Service[] = [
     geoBlocked: true,
     switchMethod: "geo",
     hurdleNotes:
-      "In India, Disney content lives inside JioHotstar — a different app, account and catalog that's geo-blocked outside India. Your Disney+ login won't carry over. Keep the local service.",
+      "Abroad, Disney+ (or Hotstar) is a completely separate subscription from India's JioHotstar — a different app, account, catalog and billing. The India plan is geo-blocked outside India and won't work abroad, and your overseas Disney+ login won't access JioHotstar. You'd be paying for two unrelated services, so keep the local one.",
     plans: [
       {
         id: "premium",
@@ -331,12 +343,20 @@ export const SERVICES: Service[] = [
     switchMethod: "none",
     hurdleNotes:
       "Plus is globally priced at $20 — India pays slightly more after 18% GST. No arbitrage; keep your local billing.",
-    note: "India has a cheaper ChatGPT Go tier (₹399/mo) but it's feature-limited and India-only.",
+    note: "India's ChatGPT Go tier (₹399/mo) is far cheaper than Plus, but it's feature-limited and sold only in India.",
     plans: [
       {
         id: "plus",
         label: "Plus",
         prices: { IN: INR(1999), US: USD(20), UK: USD(20), DE: USD(20), CA: USD(20) },
+      },
+      {
+        id: "go",
+        label: "Go",
+        blurb: "India value tier",
+        indiaOnly: true,
+        limitation: "India-only tier with lower message/tool limits than Plus. Not offered in your country.",
+        prices: { IN: INR(399) },
       },
       {
         id: "pro",
@@ -672,6 +692,116 @@ export const SERVICES: Service[] = [
       "Coursera applies regional pricing at checkout based on location/billing. Indian regional pricing is meaningfully cheaper on the annual plan; certificates are identical.",
     plans: [
       { id: "annual", label: "Annual", prices: { IN: INR(4117, 27540), US: USD(59, 399), UK: USD(59, 399), DE: USD(59, 399), CA: USD(59, 399) } },
+    ],
+  },
+
+  // ───────────────────────── MORE CANDIDATES ─────────────────────────
+  {
+    id: "apple-one",
+    name: "Apple One",
+    category: "cloud",
+    iconSlug: "apple",
+    monogram: "1",
+    brandColor: "#0A0A0A",
+    hurdle: "medium",
+    geoBlocked: false,
+    switchMethod: "account-region",
+    hurdleNotes:
+      "Bundle of Apple Music, TV+, iCloud+ and Arcade. Tied to your Apple ID region, so switching means the same cancel-and-re-region reset as Apple Music. India pricing is dramatically lower.",
+    plans: [
+      {
+        id: "individual",
+        label: "Individual",
+        blurb: "Music, TV+, 50GB, Arcade",
+        prices: { IN: INR(195), US: USD(19.95), UK: GBP(19.95), DE: EUR(19.95), CA: CAD(24.95) },
+      },
+      {
+        id: "family",
+        label: "Family",
+        blurb: "up to 6 · 200GB",
+        prices: { IN: INR(365), US: USD(25.95), UK: GBP(25.95), DE: EUR(25.95), CA: CAD(32.95) },
+      },
+    ],
+  },
+  {
+    id: "audible",
+    name: "Audible",
+    category: "music",
+    iconSlug: "audible",
+    monogram: "Au",
+    brandColor: "#F8991C",
+    hurdle: "medium",
+    geoBlocked: false,
+    switchMethod: "account-region",
+    hurdleNotes:
+      "Audible membership is tied to your Amazon/Audible marketplace. India's Premium Plus is a fraction of the US price, though the India catalogue is a little smaller and credits are marketplace-bound.",
+    plans: [
+      {
+        id: "premium-plus",
+        label: "Premium Plus",
+        blurb: "1 credit / month",
+        prices: { IN: INR(199, 1425), US: USD(14.95), UK: GBP(7.99), DE: EUR(9.95), CA: CAD(14.95) },
+      },
+    ],
+  },
+  {
+    id: "tidal",
+    name: "Tidal",
+    category: "music",
+    iconSlug: "tidal",
+    monogram: "T",
+    brandColor: "#101010",
+    hurdle: "low",
+    geoBlocked: false,
+    switchMethod: "web-billing",
+    hurdleNotes:
+      "Tidal prices by signup country and takes Indian cards. India HiFi is far cheaper than the US/EU rate for the same hi-res catalogue.",
+    plans: [
+      {
+        id: "hifi",
+        label: "HiFi",
+        prices: { IN: INR(119), US: USD(10.99), UK: GBP(10.99), DE: EUR(10.99), CA: CAD(10.99) },
+      },
+    ],
+  },
+  {
+    id: "strava",
+    name: "Strava",
+    category: "tools",
+    iconSlug: "strava",
+    monogram: "St",
+    brandColor: "#FC4C02",
+    hurdle: "low",
+    geoBlocked: false,
+    switchMethod: "web-billing",
+    hurdleNotes:
+      "Strava applies regional pricing at checkout. India's subscription is well below the US/UK rate for identical features; an Indian card and India signup lock it in.",
+    plans: [
+      {
+        id: "subscription",
+        label: "Subscription",
+        prices: { IN: INR(399, 3999), US: USD(11.99, 79.99), UK: GBP(8.99, 54.99), DE: EUR(9.99, 59.99), CA: CAD(13.99, 99.99) },
+      },
+    ],
+  },
+  {
+    id: "crunchyroll",
+    name: "Crunchyroll",
+    category: "video",
+    iconSlug: "crunchyroll",
+    monogram: "Cr",
+    brandColor: "#F47521",
+    hurdle: "medium",
+    geoBlocked: false,
+    switchMethod: "account-region",
+    hurdleNotes:
+      "Anime streaming priced by account region. India's Mega Fan is a fraction of the US price for a near-identical catalogue (a few titles differ by region).",
+    plans: [
+      {
+        id: "mega-fan",
+        label: "Mega Fan",
+        prices: { IN: INR(199), US: USD(11.99), UK: GBP(9.99), DE: EUR(9.99), CA: CAD(14.99) },
+      },
     ],
   },
 ];

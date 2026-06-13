@@ -55,7 +55,7 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
           </button>
         ))}
         <div className="relative ml-auto w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-surface-400" aria-hidden="true" />
           <label htmlFor="service-search" className="sr-only">
             Search services
           </label>
@@ -65,7 +65,7 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search services…"
-            className="focus-ring w-full rounded-xl border border-white/10 bg-ink-900/70 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-600"
+            className="focus-ring w-full rounded-xl border border-surface-200 bg-white/70 py-2 pl-9 pr-3 text-sm text-surface-950 placeholder:text-surface-400"
           />
         </div>
       </div>
