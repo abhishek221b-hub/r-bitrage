@@ -13,7 +13,18 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
   return (
     <div className="relative mx-auto w-full max-w-5xl px-5 pb-24 pt-14 sm:pt-20">
       <div className="text-center">
-        <p className="eyebrow animate-fade-up">Subscription arbitrage · for NRIs</p>
+        <div className="animate-fade-up mb-6 flex items-center justify-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan font-display text-xl font-bold text-white shadow-glow">
+            ₹
+          </span>
+          <span className="font-display text-2xl font-bold leading-none">
+            <span className="text-saver">₹</span>
+            <span className="text-surface-950">-bitrage</span>
+          </span>
+        </div>
+        <p className="eyebrow animate-fade-up" style={{ animationDelay: "30ms" }}>
+          Subscription arbitrage · for NRIs
+        </p>
 
         <h1
           className="animate-fade-up mt-5 font-display text-5xl font-bold leading-[1.05] tracking-tight text-surface-950 sm:text-7xl"

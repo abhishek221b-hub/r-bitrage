@@ -24,11 +24,12 @@ export function Stepper({ current, maxReached, onJump }: StepperProps) {
     <header className="no-print z-40 mt-4 sm:sticky sm:top-4">
       <div className="glass flex items-center gap-4 px-4 py-3 sm:px-6 sm:py-4">
         <a className="flex shrink-0 items-center gap-2.5" href="#">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan font-display text-lg font-semibold text-white shadow-glow">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan font-display text-xl font-bold text-white shadow-glow">
             ₹
           </span>
-          <span className="hidden font-display text-lg font-semibold leading-none text-surface-950 lg:block">
-            RupeeWise
+          <span className="hidden font-display text-lg font-semibold leading-none lg:block">
+            <span className="text-saver">₹</span>
+            <span className="text-surface-950">-bitrage</span>
           </span>
         </a>
 

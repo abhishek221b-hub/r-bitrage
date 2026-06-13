@@ -42,7 +42,7 @@ export function ReportView({ analyses, residence, billing, onBack }: ReportViewP
 
         {/* header */}
         <header className="mb-8">
-          <p className="eyebrow print-keep-color">RupeeWise · Savings Report</p>
+          <p className="eyebrow print-keep-color">₹-bitrage · Savings Report</p>
           <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-surface-950 sm:text-5xl">
             Subscription arbitrage — {country.name} vs India
           </h1>

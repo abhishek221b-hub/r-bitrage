@@ -60,9 +60,9 @@ export function StepSources({
               className="glass animate-fade-up flex flex-col gap-3 p-4"
               style={{ animationDelay: `${Math.min(i, 14) * 30}ms` }}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <BrandIcon slug={s.iconSlug} monogram={s.monogram} color={s.brandColor} size={42} />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[130px] flex-1">
                   <p className="truncate font-display text-base font-semibold text-surface-950">{s.name}</p>
                   <p className="truncate text-xs text-surface-500">{CATEGORY_META[s.category].label}</p>
                 </div>
