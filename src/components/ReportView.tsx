@@ -10,6 +10,7 @@ import {
   type Billing,
   type ServiceAnalysis,
 } from "@/lib/calc";
+import { Flag } from "./Flag";
 import { SavingsChart } from "./SavingsChart";
 
 interface ReportViewProps {
@@ -61,9 +62,8 @@ export function ReportView({ analyses, residence, billing, onBack }: ReportViewP
             Subscription arbitrage — {country.name} vs India
           </h1>
           <p className="mt-2 text-sm text-slate-500">
-            Generated {today} · {summary.usedCount} services in your stack · billed{" "}
-            {billing === "monthly" ? "monthly" : "annually"} · FX {FX_LAST_UPDATED} (
-            {country.symbol}1 ≈ ₹{country.fxToINR})
+            Generated {today} · based in {country.name} · {summary.usedCount} services · billed{" "}
+            {billing === "monthly" ? "monthly" : "annually"} · FX snapshot {FX_LAST_UPDATED}
           </p>
         </header>
 
@@ -121,7 +121,8 @@ export function ReportView({ analyses, residence, billing, onBack }: ReportViewP
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
                   <th className="px-6 py-3 font-medium">Service</th>
-                  <th className="px-3 py-3 font-medium">{country.code} price</th>
+                  <th className="px-3 py-3 font-medium">From</th>
+                  <th className="px-3 py-3 font-medium">Current price</th>
                   <th className="px-3 py-3 font-medium">India price</th>
                   <th className="px-3 py-3 font-medium">Savings/{period}</th>
                   <th className="px-6 py-3 font-medium">Verdict</th>
@@ -135,6 +136,12 @@ export function ReportView({ analyses, residence, billing, onBack }: ReportViewP
                       <td className="px-6 py-3">
                         <span className="font-medium text-slate-900">{a.service.name}</span>
                         <span className="ml-1.5 text-xs text-slate-500">{a.service.tier}</span>
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className="inline-flex items-center gap-1.5 text-slate-600">
+                          <Flag code={a.fromCountry} className="h-3 w-5" />
+                          {COUNTRIES[a.fromCountry].code}
+                        </span>
                       </td>
                       <td className="px-3 py-3 text-slate-600">
                         {a.localPrice != null ? formatMoney(a.localPrice, a.localCurrency) : "—"}

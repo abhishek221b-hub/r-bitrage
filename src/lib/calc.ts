@@ -3,11 +3,13 @@ import type { Service } from "@/data/services";
 
 export type Billing = "monthly" | "annual";
 
-export type Verdict = "switch" | "marginal" | "parity" | "keep-local";
+export type Verdict = "switch" | "marginal" | "parity" | "optimal" | "keep-local";
 
 export interface ServiceAnalysis {
   service: Service;
-  /** Local price for the chosen billing period, in local currency units */
+  /** The country the user currently pays this subscription from */
+  fromCountry: CountryCode;
+  /** Source-country price for the chosen billing period, in source currency */
   localPrice: number | null;
   localCurrency: string;
   /** India price for the chosen billing period, in its listed currency */
@@ -43,10 +45,10 @@ function periodPrice(
 
 export function analyzeService(
   service: Service,
-  residence: CountryCode,
+  fromCountry: CountryCode,
   billing: Billing
 ): ServiceAnalysis {
-  const local = periodPrice(service, residence, billing);
+  const local = periodPrice(service, fromCountry, billing);
   const india = periodPrice(service, "IN", billing);
 
   const localINR = local.price != null ? toINR(local.price, local.currency) : 0;
@@ -55,7 +57,9 @@ export function analyzeService(
   const savingsPct = localINR > 0 ? (savingsINR / localINR) * 100 : 0;
 
   let verdict: Verdict;
-  if (service.geoBlocked) {
+  if (fromCountry === "IN") {
+    verdict = "optimal";
+  } else if (service.geoBlocked) {
     verdict = "keep-local";
   } else if (savingsPct < 10) {
     verdict = "parity";
@@ -67,6 +71,7 @@ export function analyzeService(
 
   return {
     service,
+    fromCountry,
     localPrice: local.price,
     localCurrency: local.currency,
     indiaPrice: india.price,
@@ -88,6 +93,7 @@ export const VERDICT_META: Record<
   switch: { label: "Switch to India billing", short: "Switch", tone: "green" },
   marginal: { label: "Marginal — probably not worth it", short: "Marginal", tone: "amber" },
   parity: { label: "Global pricing — keep local", short: "Parity", tone: "slate" },
+  optimal: { label: "Already on India billing", short: "Optimal", tone: "green" },
   "keep-local": { label: "Geo-blocked — keep local", short: "Geo-blocked", tone: "rose" },
 };
 
@@ -95,6 +101,7 @@ export interface PortfolioSummary {
   usedCount: number;
   switchable: ServiceAnalysis[];
   blocked: ServiceAnalysis[];
+  /** No action needed — global pricing, marginal savings, or already on India billing */
   parity: ServiceAnalysis[];
   localTotalINR: number;
   optimizedTotalINR: number;
@@ -106,7 +113,9 @@ export interface PortfolioSummary {
 export function summarizePortfolio(analyses: ServiceAnalysis[]): PortfolioSummary {
   const switchable = analyses.filter((a) => a.verdict === "switch");
   const blocked = analyses.filter((a) => a.verdict === "keep-local");
-  const parity = analyses.filter((a) => a.verdict === "parity" || a.verdict === "marginal");
+  const parity = analyses.filter(
+    (a) => a.verdict === "parity" || a.verdict === "marginal" || a.verdict === "optimal"
+  );
 
   const localTotalINR = analyses.reduce((s, a) => s + a.localINR, 0);
   const totalSavingsINR = switchable.reduce((s, a) => s + a.savingsINR, 0);
@@ -138,8 +147,8 @@ export function formatINR(amount: number): string {
   return `₹${Math.round(amount).toLocaleString("en-IN")}`;
 }
 
-/** Convert an INR amount into the residence country's currency for display */
-export function inrToLocal(amountINR: number, residence: CountryCode): string {
-  const c = COUNTRIES[residence];
+/** Convert an INR amount into a country's currency for display */
+export function inrToLocal(amountINR: number, country: CountryCode): string {
+  const c = COUNTRIES[country];
   return formatMoney(amountINR / c.fxToINR, c.currency, 0);
 }

@@ -22,6 +22,9 @@ export const COUNTRIES: Record<CountryCode, Country> = {
 
 export const RESIDENCE_COUNTRIES: CountryCode[] = ["US", "UK", "DE", "CA"];
 
+/** Countries a subscription can currently be billed from (includes India). */
+export const SOURCE_COUNTRIES: CountryCode[] = ["IN", "US", "UK", "DE", "CA"];
+
 const CURRENCY_TO_INR: Record<string, number> = {
   INR: 1,
   USD: COUNTRIES.US.fxToINR,

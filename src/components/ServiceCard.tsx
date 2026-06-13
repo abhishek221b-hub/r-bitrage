@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, Info, ListChecks } from "lucide-react";
+import { ArrowRight, ChevronDown, Info } from "lucide-react";
 import { COUNTRIES, type CountryCode } from "@/data/countries";
 import { CATEGORY_META } from "@/data/services";
 import { formatINR, formatMoney, VERDICT_META, type ServiceAnalysis, type Billing } from "@/lib/calc";
 import { BrandIcon } from "./BrandIcon";
+import { CountryPicker } from "./CountryPicker";
 import { Flag } from "./Flag";
 
 const TONE_CLASSES: Record<string, string> = {
@@ -22,25 +23,21 @@ const HURDLE_LABEL: Record<string, string> = {
 
 interface ServiceCardProps {
   analysis: ServiceAnalysis;
-  residence: CountryCode;
   billing: Billing;
-  used: boolean;
-  onToggleUsed: () => void;
+  onChangeSource: (code: CountryCode) => void;
   index: number;
 }
 
-export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, index }: ServiceCardProps) {
+export function ServiceCard({ analysis, billing, onChangeSource, index }: ServiceCardProps) {
   const [open, setOpen] = useState(false);
-  const { service } = analysis;
+  const { service, fromCountry } = analysis;
   const verdict = VERDICT_META[analysis.verdict];
   const period = billing === "monthly" ? "/mo" : "/yr";
   const positive = analysis.savingsINR > 0 && analysis.verdict === "switch";
 
   return (
     <article
-      className={`glass glass-hover animate-fade-up relative flex flex-col overflow-hidden ${
-        used ? "ring-1 ring-saver/30" : ""
-      }`}
+      className="glass glass-hover animate-fade-up relative flex flex-col overflow-hidden"
       style={{ animationDelay: `${Math.min(index, 11) * 40}ms` }}
     >
       <div className="flex items-start gap-3 p-5 pb-4">
@@ -62,8 +59,8 @@ export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, 
       <div className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-1.5">
-            <Flag code={residence} className="h-3.5 w-5" />
-            <span className="text-[11px] uppercase tracking-wide text-slate-500">{COUNTRIES[residence].code}</span>
+            <Flag code={fromCountry} className="h-3.5 w-5" />
+            <span className="text-[11px] uppercase tracking-wide text-slate-500">{COUNTRIES[fromCountry].code}</span>
           </div>
           <p className="truncate font-display text-lg font-semibold text-slate-900">
             {analysis.localPrice != null ? formatMoney(analysis.localPrice, analysis.localCurrency) : "—"}
@@ -91,19 +88,8 @@ export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, 
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 p-5 pt-4">
-        <button
-          onClick={onToggleUsed}
-          aria-pressed={used}
-          className={`focus-ring inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-200 ${
-            used
-              ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-              : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
-          }`}
-        >
-          {used ? <Check className="h-4 w-4" aria-hidden="true" /> : <ListChecks className="h-4 w-4" aria-hidden="true" />}
-          {used ? "In my stack" : "I use this"}
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-5 pt-4">
+        <CountryPicker value={fromCountry} onChange={onChangeSource} size="sm" />
         <button
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
