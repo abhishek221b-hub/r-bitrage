@@ -3,6 +3,7 @@ import { COUNTRIES, FX_LAST_UPDATED, type CountryCode } from "@/data/countries";
 import { PRICES_LAST_VERIFIED } from "@/data/services";
 import { formatINR, inrToLocal, summarizePortfolio, type Billing, type ServiceAnalysis } from "@/lib/calc";
 import { ServiceCard } from "./ServiceCard";
+import { SiteFooter } from "./SiteFooter";
 
 interface AnalysisProps {
   analyses: ServiceAnalysis[];
@@ -156,12 +157,7 @@ export function Analysis({
         ))}
       </main>
 
-      <footer className="mt-12 border-t border-surface-200 pt-6 text-center text-xs leading-relaxed text-surface-500">
-        Indicative list prices verified {PRICES_LAST_VERIFIED} · FX snapshot {FX_LAST_UPDATED} ($1 ≈ ₹
-        {COUNTRIES.US.fxToINR}, £1 ≈ ₹{COUNTRIES.UK.fxToINR}, €1 ≈ ₹{COUNTRIES.DE.fxToINR}, C$1 ≈ ₹
-        {COUNTRIES.CA.fxToINR}) · * estimated from the other billing period · Always re-verify
-        pricing and provider terms before switching billing country.
-      </footer>
+      <SiteFooter showFxNote />
     </div>
   );
 }

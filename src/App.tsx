@@ -5,6 +5,7 @@ import { analyzeService, type Billing } from "@/lib/calc";
 import { Analysis } from "@/components/Analysis";
 import { FxTicker } from "@/components/FxTicker";
 import { ReportView } from "@/components/ReportView";
+import { SiteFooter } from "@/components/SiteFooter";
 import { StepCountry } from "@/components/StepCountry";
 import { StepPlan } from "@/components/StepPlan";
 import { StepServices } from "@/components/StepServices";
@@ -113,6 +114,7 @@ export default function App() {
           <FxTicker />
         </div>
         <StepCountry value={residence} onSelect={setResidence} onContinue={() => goto(1)} />
+        <SiteFooter />
       </div>
     );
   }

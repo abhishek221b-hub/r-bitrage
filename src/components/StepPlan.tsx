@@ -1,4 +1,4 @@
-import { ArrowLeft, CreditCard, Globe, Landmark, Printer, Scale, ShieldCheck, Wifi } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CreditCard, Globe, Landmark, Printer, Scale, ShieldCheck, Wifi } from "lucide-react";
 import { type CountryCode } from "@/data/countries";
 import { SWITCH_METHOD_META, type SwitchMethod } from "@/data/services";
 import { formatINR, inrToLocal, summarizePortfolio, type Billing, type ServiceAnalysis } from "@/lib/calc";
@@ -203,6 +203,31 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
           </div>
         </div>
       </section>
+
+      {/* byline */}
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 border-t border-surface-200 pt-6 text-center sm:flex-row sm:gap-5">
+        <p className="text-sm text-surface-500">
+          Designed &amp; built by{" "}
+          <a
+            href="https://www.abhishek221b.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring rounded font-semibold text-surface-800 underline decoration-saver/40 decoration-2 underline-offset-2 transition-colors hover:text-saver"
+          >
+            Abhishek Sengupta
+          </a>
+        </p>
+        <span className="hidden h-4 w-px bg-surface-200 sm:block" aria-hidden="true" />
+        <a
+          href="https://www.abhishek221b.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="focus-ring group inline-flex items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-saver transition-colors hover:text-saver/80"
+        >
+          Explore other tools
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+        </a>
+      </div>
 
       {/* footer nav */}
       <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-surface-200 bg-white/80 backdrop-blur-xl">
