@@ -1,4 +1,4 @@
-import { ArrowRight, Globe2, Sparkles } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 import { COUNTRIES, RESIDENCE_COUNTRIES, type CountryCode } from "@/data/countries";
 import { SERVICES, PRICES_LAST_VERIFIED } from "@/data/services";
 import { Flag } from "./Flag";
@@ -11,38 +11,48 @@ interface StepCountryProps {
 
 export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-12 text-center sm:pt-16">
-      <div className="animate-fade-up mb-8 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-4 py-1.5 text-sm text-slate-600 shadow-card backdrop-blur">
-        <Sparkles className="h-4 w-4 text-saver" aria-hidden="true" />
-        {SERVICES.length} services · 5 countries · prices verified {PRICES_LAST_VERIFIED}
+    <div className="relative mx-auto w-full max-w-5xl px-5 pb-24 pt-14 sm:pt-20">
+      <div className="text-center">
+        <p className="eyebrow animate-fade-up">Subscription arbitrage · for NRIs</p>
+
+        <h1
+          className="animate-fade-up mt-5 font-display text-5xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-7xl"
+          style={{ animationDelay: "60ms" }}
+        >
+          Your subscriptions,
+          <br />
+          <span className="italic text-gold">at Indian prices.</span>
+        </h1>
+
+        <p
+          className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-taupe"
+          style={{ animationDelay: "120ms" }}
+        >
+          A concierge for the NRI. In a few refined steps we compare what you pay
+          for streaming, AI, cloud and productivity subscriptions against Indian
+          pricing — then hand you a plan to capture the savings, properly.
+        </p>
+
+        <div
+          className="animate-fade-up mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-ivory px-4 py-1.5 text-sm text-taupe shadow-card"
+          style={{ animationDelay: "150ms" }}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+          {SERVICES.length} services · 5 countries · prices verified {PRICES_LAST_VERIFIED}
+        </div>
       </div>
 
-      <h1
-        className="animate-fade-up font-display text-5xl font-bold leading-tight tracking-tight text-slate-900 sm:text-6xl"
-        style={{ animationDelay: "60ms" }}
-      >
-        Your subscriptions,
-        <br />
-        <span className="bg-gradient-to-r from-saver-glow via-accent-cyan to-accent-violet bg-clip-text text-transparent">
-          at Indian prices.
-        </span>
-      </h1>
+      <div className="animate-fade-up mt-14" style={{ animationDelay: "200ms" }}>
+        <div className="mb-5 flex items-center justify-center gap-3 text-center">
+          <span className="h-px w-8 bg-line" aria-hidden="true" />
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-taupe">
+            <Compass className="h-4 w-4 text-gold" aria-hidden="true" />
+            Step 1 — where are you based?
+          </p>
+          <span className="h-px w-8 bg-line" aria-hidden="true" />
+        </div>
 
-      <p
-        className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-600"
-        style={{ animationDelay: "120ms" }}
-      >
-        In three quick steps we'll compare what you pay for streaming, AI, cloud
-        and productivity subscriptions against Indian pricing — and show exactly
-        how much you could save.
-      </p>
-
-      <div className="animate-fade-up mt-12" style={{ animationDelay: "180ms" }}>
-        <p className="mb-4 flex items-center justify-center gap-2 text-sm font-medium uppercase tracking-widest text-slate-500">
-          <Globe2 className="h-4 w-4" aria-hidden="true" />
-          Step 1 — where are you based?
-        </p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {RESIDENCE_COUNTRIES.map((code, i) => {
             const c = COUNTRIES[code];
             const active = value === code;
@@ -51,18 +61,14 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
                 key={code}
                 onClick={() => onSelect(code)}
                 aria-pressed={active}
-                className={`glass glass-hover focus-ring group animate-fade-up flex cursor-pointer flex-col items-center gap-3 px-4 py-6 ${
-                  active ? "border-saver ring-2 ring-saver/30" : ""
+                className={`card card-hover focus-ring animate-fade-up flex cursor-pointer flex-col items-center gap-3 px-4 py-7 ${
+                  active ? "border-gold ring-1 ring-gold/40" : ""
                 }`}
-                style={{ animationDelay: `${220 + i * 60}ms` }}
+                style={{ animationDelay: `${240 + i * 70}ms` }}
               >
-                <Flag code={code} className="h-8 w-12" />
-                <span className="font-display text-base font-semibold text-slate-900">{c.name}</span>
-                <span
-                  className={`inline-flex items-center gap-1 text-sm transition-colors duration-200 ${
-                    active ? "text-saver" : "text-slate-500 group-hover:text-saver"
-                  }`}
-                >
+                <Flag code={code} className="h-9 w-14" />
+                <span className="font-display text-lg font-semibold text-ink">{c.name}</span>
+                <span className={`text-sm ${active ? "text-gold-dark" : "text-taupe"}`}>
                   {c.currency} → INR
                 </span>
               </button>
@@ -71,15 +77,17 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
         </div>
       </div>
 
-      <button
-        onClick={onContinue}
-        disabled={!value}
-        className="focus-ring animate-fade-up mt-10 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-saver px-6 py-3 text-base font-semibold text-white shadow-glow transition-colors duration-200 hover:bg-saver-dim disabled:cursor-not-allowed disabled:opacity-40"
-        style={{ animationDelay: "480ms" }}
-      >
-        Continue
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </button>
+      <div className="mt-12 flex justify-center">
+        <button
+          onClick={onContinue}
+          disabled={!value}
+          className="btn-primary animate-fade-up px-7 py-3 text-base"
+          style={{ animationDelay: "540ms" }}
+        >
+          Begin
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

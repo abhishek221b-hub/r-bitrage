@@ -4,30 +4,51 @@ export type Category = "music" | "video" | "ai" | "cloud" | "tools" | "professio
 
 export type Hurdle = "none" | "low" | "medium" | "high";
 
+/**
+ * How you would move billing to India for this service. Drives the action plan.
+ *  - store-region : change Google Play / app-store country (needs India IP + Indian payment)
+ *  - account-region: change Apple ID / Adobe account region (cancel + re-subscribe)
+ *  - web-billing  : price follows billing country / IP at web checkout
+ *  - key-redeem   : buy an Indian subscription/key and redeem on your account
+ *  - none         : single global price — nothing to switch
+ *  - geo          : actively geo-blocked or tied to local benefits — don't switch
+ */
+export type SwitchMethod = "store-region" | "account-region" | "web-billing" | "key-redeem" | "none" | "geo";
+
 export interface PricePoint {
   /** Monthly plan price in `currency`. null = no monthly plan offered. */
   monthly: number | null;
-  /** Annual plan price in `currency`. null = no annual plan (monthly x12 is used as estimate). */
+  /** Annual plan price in `currency`. null = no annual plan (monthly x12 estimated). */
   annual: number | null;
   currency: string;
+}
+
+/** A sub-class / tier of a subscription (e.g. Individual, Family, 2TB). */
+export interface Plan {
+  id: string;
+  label: string;
+  /** Optional one-line descriptor shown under the tier. */
+  blurb?: string;
+  prices: Partial<Record<CountryCode, PricePoint>>;
 }
 
 export interface Service {
   id: string;
   name: string;
-  tier: string;
   category: Category;
   /** simple-icons slug used by BrandIcon (falls back to monogram) */
   iconSlug: string;
   monogram: string;
   brandColor: string;
-  prices: Partial<Record<CountryCode, PricePoint>>;
   hurdle: Hurdle;
   /** Actively geo-blocked or regionally tied — switching is not worth it */
   geoBlocked: boolean;
+  switchMethod: SwitchMethod;
   hurdleNotes: string;
   howTo?: string[];
   note?: string;
+  /** Tiers / sub-classes. The first entry is the default. */
+  plans: Plan[];
 }
 
 export const CATEGORY_META: Record<Category, { label: string; description: string }> = {
@@ -39,63 +60,145 @@ export const CATEGORY_META: Record<Category, { label: string; description: strin
   professional: { label: "Professional", description: "Career & networking" },
 };
 
+export const SWITCH_METHOD_META: Record<
+  SwitchMethod,
+  { label: string; summary: string; steps: string[]; needsVpn: boolean }
+> = {
+  "store-region": {
+    label: "Change your app-store country",
+    summary: "Google Play / Play Store billing follows your account country, changeable once a year.",
+    needsVpn: true,
+    steps: [
+      "Connect to an Indian server on your VPN (or do this on your next trip to India) so you have an Indian IP.",
+      "Google Play → Account → Country & profiles → add India. You'll need an Indian payment method on file.",
+      "Add an Indian debit/credit card or UPI as the payment method.",
+      "Subscribe at Indian pricing. It keeps working globally — no VPN needed day to day.",
+    ],
+  },
+  "account-region": {
+    label: "Switch your Apple ID / account region",
+    summary: "Apple & Adobe tie pricing to the account's store region; changing it requires a reset.",
+    needsVpn: false,
+    steps: [
+      "Cancel active subscriptions on the account and spend any remaining store credit.",
+      "Settings → your name → Media & Purchases → View Account → Country/Region → India (needs an Indian address + payment method). For Adobe, subscribe via adobe.com/in.",
+      "Add an Indian card, or top up Apple balance via Indian methods.",
+      "Sign back in and subscribe at the Indian price.",
+    ],
+  },
+  "web-billing": {
+    label: "Set your billing country at web checkout",
+    summary: "Price is decided by your billing country / IP when you subscribe on the website.",
+    needsVpn: true,
+    steps: [
+      "Connect your VPN to India (or subscribe while you're physically in India) so checkout sees an Indian location.",
+      "Set your account / billing country to India in profile settings.",
+      "Pay with an Indian card or UPI.",
+      "Same account and features — just billed at the Indian rate.",
+    ],
+  },
+  "key-redeem": {
+    label: "Buy an Indian subscription key",
+    summary: "No VPN needed — purchase from the Indian store and redeem on your existing account.",
+    needsVpn: false,
+    steps: [
+      "Buy the subscription (or an activation key) from the Indian store, e.g. microsoft.com/en-in, or a trusted Indian retailer.",
+      "Pay with an Indian card or UPI.",
+      "Redeem the key on your existing account.",
+      "Use it anywhere with no restrictions.",
+    ],
+  },
+  none: {
+    label: "No action — globally priced",
+    summary: "This service costs the same everywhere; there's nothing to optimize.",
+    needsVpn: false,
+    steps: [],
+  },
+  geo: {
+    label: "Keep local — geo-blocked",
+    summary: "Actively region-enforced or tied to local benefits; switching breaks it or violates terms.",
+    needsVpn: false,
+    steps: [],
+  },
+};
+
 export const PRICES_LAST_VERIFIED = "June 2026";
 
+const INR = (monthly: number | null, annual: number | null = null): PricePoint => ({ monthly, annual, currency: "INR" });
+const USD = (monthly: number | null, annual: number | null = null): PricePoint => ({ monthly, annual, currency: "USD" });
+const GBP = (monthly: number | null, annual: number | null = null): PricePoint => ({ monthly, annual, currency: "GBP" });
+const EUR = (monthly: number | null, annual: number | null = null): PricePoint => ({ monthly, annual, currency: "EUR" });
+const CAD = (monthly: number | null, annual: number | null = null): PricePoint => ({ monthly, annual, currency: "CAD" });
+
 /**
- * Indicative published list prices (standard individual tiers) as of June 2026.
- * Always re-verify on the provider's site before switching billing country.
+ * Indicative published list prices (June 2026). The first plan in each list is
+ * the default. Always re-verify on the provider's site before switching.
  */
 export const SERVICES: Service[] = [
   // ───────────────────────── MUSIC ─────────────────────────
   {
     id: "spotify",
     name: "Spotify",
-    tier: "Premium Individual",
     category: "music",
     iconSlug: "spotify",
     monogram: "S",
     brandColor: "#1DB954",
-    prices: {
-      IN: { monthly: 119, annual: 1189, currency: "INR" },
-      US: { monthly: 11.99, annual: null, currency: "USD" },
-      UK: { monthly: 11.99, annual: null, currency: "GBP" },
-      DE: { monthly: 10.99, annual: null, currency: "EUR" },
-      CA: { monthly: 11.99, annual: null, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "store-region",
     hurdleNotes:
-      "Account country must match your payment method. Switching to India requires an Indian card/UPI. Playback works worldwide once switched — no VPN needed day to day.",
+      "Account country must match your payment method. Switching to India needs an Indian card/UPI and an India IP at the moment of switching. Playback then works worldwide — no day-to-day VPN.",
     howTo: [
-      "Open Spotify Account settings → change country to India (needs an India IP at the moment of switching).",
-      "Add an Indian payment method (UPI, Indian credit/debit card).",
+      "Open Spotify Account settings → change country to India (needs an India IP at the moment).",
+      "Add an Indian payment method (UPI, Indian card).",
       "Subscribe to Premium at Indian pricing — listen from anywhere.",
     ],
-    note: "India also offers cheap prepaid plans (day/month packs) with no auto-renewal.",
+    note: "India also offers cheap prepaid day/week/month packs with no auto-renewal.",
+    plans: [
+      {
+        id: "individual",
+        label: "Individual",
+        blurb: "1 account",
+        prices: { IN: INR(119, 1189), US: USD(11.99), UK: GBP(11.99), DE: EUR(10.99), CA: CAD(11.99) },
+      },
+      {
+        id: "duo",
+        label: "Duo",
+        blurb: "2 accounts",
+        prices: { IN: INR(149, 1499), US: USD(16.99), UK: GBP(16.99), DE: EUR(14.99), CA: CAD(16.99) },
+      },
+      {
+        id: "family",
+        label: "Family",
+        blurb: "up to 6",
+        prices: { IN: INR(179, 1799), US: USD(19.99), UK: GBP(19.99), DE: EUR(17.99), CA: CAD(20.99) },
+      },
+    ],
   },
   {
     id: "apple-music",
     name: "Apple Music",
-    tier: "Individual",
     category: "music",
     iconSlug: "applemusic",
     monogram: "AM",
     brandColor: "#FA243C",
-    prices: {
-      IN: { monthly: 99, annual: 999, currency: "INR" },
-      US: { monthly: 10.99, annual: 109, currency: "USD" },
-      UK: { monthly: 10.99, annual: 109, currency: "GBP" },
-      DE: { monthly: 10.99, annual: 109, currency: "EUR" },
-      CA: { monthly: 10.99, annual: 109, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "account-region",
     hurdleNotes:
-      "Tied to your Apple ID region. Changing region requires cancelling existing subscriptions, spending store credit, and an Indian payment method. Many NRIs keep a second India Apple ID just for media.",
-    howTo: [
-      "Use (or create) an Apple ID with region set to India.",
-      "Add an Indian card or use Apple ID balance topped up via Indian methods.",
-      "Subscribe — your library syncs to whichever ID is signed into Media & Purchases.",
+      "Tied to your Apple ID region. Changing region means cancelling subscriptions, spending store credit and adding an Indian payment method. Many NRIs keep a second India Apple ID for media.",
+    plans: [
+      {
+        id: "individual",
+        label: "Individual",
+        prices: { IN: INR(99, 999), US: USD(10.99, 109), UK: GBP(10.99, 109), DE: EUR(10.99, 109), CA: CAD(10.99, 109) },
+      },
+      {
+        id: "family",
+        label: "Family",
+        blurb: "up to 6",
+        prices: { IN: INR(149, 1499), US: USD(16.99, 169), UK: GBP(16.99, 169), DE: EUR(16.99, 169), CA: CAD(16.99, 169) },
+      },
     ],
   },
 
@@ -103,503 +206,472 @@ export const SERVICES: Service[] = [
   {
     id: "netflix",
     name: "Netflix",
-    tier: "Premium 4K",
     category: "video",
     iconSlug: "netflix",
     monogram: "N",
     brandColor: "#E50914",
-    prices: {
-      IN: { monthly: 649, annual: null, currency: "INR" },
-      US: { monthly: 24.99, annual: null, currency: "USD" },
-      UK: { monthly: 18.99, annual: null, currency: "GBP" },
-      DE: { monthly: 19.99, annual: null, currency: "EUR" },
-      CA: { monthly: 23.99, annual: null, currency: "CAD" },
-    },
     hurdle: "high",
     geoBlocked: true,
+    switchMethod: "geo",
     hurdleNotes:
-      "Actively geo-enforced. Pricing follows your signup country and Netflix's household/IP checks flag long-term use from another region. Catalogs differ heavily. Not worth gaming — keep your local plan.",
+      "Actively geo-enforced. Pricing follows your signup country and household/IP checks flag long-term use from another region. Catalogs differ heavily. Keep your local plan.",
+    plans: [
+      {
+        id: "standard",
+        label: "Standard",
+        blurb: "1080p · 2 screens",
+        prices: { IN: INR(499), US: USD(17.99), UK: GBP(12.99), DE: EUR(13.99), CA: CAD(17.99) },
+      },
+      {
+        id: "premium",
+        label: "Premium",
+        blurb: "4K · 4 screens",
+        prices: { IN: INR(649), US: USD(24.99), UK: GBP(18.99), DE: EUR(19.99), CA: CAD(23.99) },
+      },
+    ],
   },
   {
     id: "youtube-premium",
     name: "YouTube Premium",
-    tier: "Individual",
     category: "video",
     iconSlug: "youtube",
     monogram: "YT",
     brandColor: "#FF0000",
-    prices: {
-      IN: { monthly: 149, annual: 1490, currency: "INR" },
-      US: { monthly: 13.99, annual: 139.99, currency: "USD" },
-      UK: { monthly: 12.99, annual: null, currency: "GBP" },
-      DE: { monthly: 12.99, annual: null, currency: "EUR" },
-      CA: { monthly: 13.99, annual: null, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "store-region",
     hurdleNotes:
-      "Billing follows your Google Play country, which you can change once per year and which requires an Indian payment method (and an India IP when switching). One of the biggest arbitrage wins — includes YouTube Music.",
-    howTo: [
-      "Google Play settings → change country to India (allowed once/year, needs India IP).",
-      "Add Indian card/UPI as payment method.",
-      "Subscribe to Premium at ₹149/mo — works globally.",
+      "Billing follows your Google Play country (changeable once a year, needs an Indian payment method and an India IP when switching). One of the biggest arbitrage wins — includes YouTube Music.",
+    plans: [
+      {
+        id: "individual",
+        label: "Individual",
+        prices: { IN: INR(149, 1490), US: USD(13.99, 139.99), UK: GBP(12.99), DE: EUR(12.99), CA: CAD(13.99) },
+      },
+      {
+        id: "family",
+        label: "Family",
+        blurb: "up to 5",
+        prices: { IN: INR(299), US: USD(22.99), UK: GBP(19.99), DE: EUR(17.99), CA: CAD(22.99) },
+      },
     ],
   },
   {
     id: "apple-tv-plus",
     name: "Apple TV+",
-    tier: "Individual",
     category: "video",
     iconSlug: "appletv",
     monogram: "TV",
     brandColor: "#A6A6A6",
-    prices: {
-      IN: { monthly: 99, annual: 999, currency: "INR" },
-      US: { monthly: 12.99, annual: 129, currency: "USD" },
-      UK: { monthly: 9.99, annual: 99, currency: "GBP" },
-      DE: { monthly: 9.99, annual: 99, currency: "EUR" },
-      CA: { monthly: 12.99, annual: 129, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "account-region",
     hurdleNotes:
-      "Same Apple ID region constraint as Apple Music. Catalog is near-identical worldwide (all Apple Originals), which makes it one of the cleanest video switches.",
+      "Same Apple ID region constraint as Apple Music. Catalog is near-identical worldwide (all Apple Originals), making it one of the cleanest video switches.",
+    plans: [
+      {
+        id: "standard",
+        label: "Individual",
+        prices: { IN: INR(99, 999), US: USD(12.99, 129), UK: GBP(9.99, 99), DE: EUR(9.99, 99), CA: CAD(12.99, 129) },
+      },
+    ],
   },
   {
     id: "disney-plus",
     name: "Disney+ / JioHotstar",
-    tier: "Premium",
     category: "video",
     iconSlug: "hotstar",
     monogram: "D+",
     brandColor: "#0F6FFF",
-    prices: {
-      IN: { monthly: 299, annual: 1499, currency: "INR" },
-      US: { monthly: 15.99, annual: 159.99, currency: "USD" },
-      UK: { monthly: 12.99, annual: 129.9, currency: "GBP" },
-      DE: { monthly: 11.99, annual: 119.9, currency: "EUR" },
-      CA: { monthly: 15.99, annual: 159.99, currency: "CAD" },
-    },
     hurdle: "high",
     geoBlocked: true,
+    switchMethod: "geo",
     hurdleNotes:
-      "In India, Disney content lives inside JioHotstar — a different app, account system and catalog that is geo-blocked outside India. Your Disney+ login won't carry over. Keep the local service.",
+      "In India, Disney content lives inside JioHotstar — a different app, account and catalog that's geo-blocked outside India. Your Disney+ login won't carry over. Keep the local service.",
+    plans: [
+      {
+        id: "premium",
+        label: "Premium",
+        prices: { IN: INR(299, 1499), US: USD(15.99, 159.99), UK: GBP(12.99, 129.9), DE: EUR(11.99, 119.9), CA: CAD(15.99, 159.99) },
+      },
+    ],
   },
   {
     id: "amazon-prime",
     name: "Amazon Prime",
-    tier: "Prime (full)",
     category: "video",
     iconSlug: "primevideo",
     monogram: "P",
     brandColor: "#00A8E1",
-    prices: {
-      IN: { monthly: 299, annual: 1499, currency: "INR" },
-      US: { monthly: 14.99, annual: 139, currency: "USD" },
-      UK: { monthly: 8.99, annual: 95, currency: "GBP" },
-      DE: { monthly: 8.99, annual: 89.9, currency: "EUR" },
-      CA: { monthly: 9.99, annual: 99, currency: "CAD" },
-    },
     hurdle: "high",
     geoBlocked: true,
+    switchMethod: "geo",
     hurdleNotes:
-      "Prime is tied to each country's marketplace (amazon.in vs amazon.com etc.). Indian Prime gives you Indian shipping and the Indian Video catalog — useless for deliveries abroad. Keep your local membership.",
+      "Prime is tied to each country's marketplace (amazon.in vs amazon.com). Indian Prime gives Indian shipping and the Indian Video catalog — useless for deliveries abroad. Keep your local membership.",
+    plans: [
+      {
+        id: "prime",
+        label: "Prime",
+        blurb: "full membership",
+        prices: { IN: INR(299, 1499), US: USD(14.99, 139), UK: GBP(8.99, 95), DE: EUR(8.99, 89.9), CA: CAD(9.99, 99) },
+      },
+    ],
   },
 
   // ───────────────────────── AI ─────────────────────────
   {
-    id: "chatgpt-plus",
-    name: "ChatGPT Plus",
-    tier: "Plus",
+    id: "chatgpt",
+    name: "ChatGPT",
     category: "ai",
     iconSlug: "openai",
     monogram: "GPT",
     brandColor: "#74AA9C",
-    prices: {
-      IN: { monthly: 1999, annual: null, currency: "INR" },
-      US: { monthly: 20, annual: null, currency: "USD" },
-      UK: { monthly: 20, annual: null, currency: "USD" },
-      DE: { monthly: 20, annual: null, currency: "USD" },
-      CA: { monthly: 20, annual: null, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
+    switchMethod: "none",
     hurdleNotes:
-      "Globally priced at $20 — India actually pays slightly more after 18% GST. No arbitrage here; keep your local billing.",
+      "Plus is globally priced at $20 — India pays slightly more after 18% GST. No arbitrage; keep your local billing.",
     note: "India has a cheaper ChatGPT Go tier (₹399/mo) but it's feature-limited and India-only.",
+    plans: [
+      {
+        id: "plus",
+        label: "Plus",
+        prices: { IN: INR(1999), US: USD(20), UK: USD(20), DE: USD(20), CA: USD(20) },
+      },
+      {
+        id: "pro",
+        label: "Pro",
+        blurb: "200/mo equivalent",
+        prices: { IN: USD(200), US: USD(200), UK: USD(200), DE: USD(200), CA: USD(200) },
+      },
+    ],
   },
   {
-    id: "claude-pro",
-    name: "Claude Pro",
-    tier: "Pro",
+    id: "claude",
+    name: "Claude",
     category: "ai",
     iconSlug: "claude",
     monogram: "C",
     brandColor: "#D97757",
-    prices: {
-      IN: { monthly: 20, annual: 204, currency: "USD" },
-      US: { monthly: 20, annual: 204, currency: "USD" },
-      UK: { monthly: 20, annual: 204, currency: "USD" },
-      DE: { monthly: 20, annual: 204, currency: "USD" },
-      CA: { monthly: 20, annual: 204, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
+    switchMethod: "none",
     hurdleNotes:
-      "Same USD price everywhere — no India discount exists. Pay locally, stay compliant, and grab the annual plan ($17/mo effective) if you're committed.",
+      "Same USD price everywhere — no India discount exists. Pay locally, stay compliant, and take the annual plan ($17/mo effective on Pro) if you're committed.",
+    plans: [
+      {
+        id: "pro",
+        label: "Pro",
+        prices: { IN: USD(20, 204), US: USD(20, 204), UK: USD(20, 204), DE: USD(20, 204), CA: USD(20, 204) },
+      },
+      {
+        id: "max5",
+        label: "Max 5×",
+        prices: { IN: USD(100), US: USD(100), UK: USD(100), DE: USD(100), CA: USD(100) },
+      },
+      {
+        id: "max20",
+        label: "Max 20×",
+        prices: { IN: USD(200), US: USD(200), UK: USD(200), DE: USD(200), CA: USD(200) },
+      },
+    ],
   },
   {
-    id: "google-ai-pro",
-    name: "Google AI Pro",
-    tier: "Gemini + 2TB",
+    id: "google-ai",
+    name: "Google AI",
     category: "ai",
     iconSlug: "googlegemini",
     monogram: "G",
     brandColor: "#8E75B2",
-    prices: {
-      IN: { monthly: 1950, annual: null, currency: "INR" },
-      US: { monthly: 19.99, annual: null, currency: "USD" },
-      UK: { monthly: 18.99, annual: null, currency: "GBP" },
-      DE: { monthly: 21.99, annual: null, currency: "EUR" },
-      CA: { monthly: 26.99, annual: null, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "store-region",
     hurdleNotes:
-      "Roughly price-matched worldwide (India ₹1,950 ≈ $22). For most countries the saving is negligible or negative — keep local billing.",
+      "Roughly price-matched worldwide (India Pro ₹1,950 ≈ $22). For most countries the saving is negligible or negative on Pro; the Ultra tier has wider gaps.",
+    plans: [
+      {
+        id: "pro",
+        label: "Pro",
+        blurb: "Gemini + 2TB",
+        prices: { IN: INR(1950), US: USD(19.99), UK: GBP(18.99), DE: EUR(21.99), CA: CAD(26.99) },
+      },
+      {
+        id: "ultra",
+        label: "Ultra",
+        blurb: "Gemini + 30TB",
+        prices: { IN: INR(24500), US: USD(249.99), UK: GBP(234.99), DE: EUR(274.99), CA: CAD(349.99) },
+      },
+    ],
   },
   {
-    id: "perplexity-pro",
-    name: "Perplexity Pro",
-    tier: "Pro",
+    id: "perplexity",
+    name: "Perplexity",
     category: "ai",
     iconSlug: "perplexity",
     monogram: "P",
     brandColor: "#20B8CD",
-    prices: {
-      IN: { monthly: 20, annual: 200, currency: "USD" },
-      US: { monthly: 20, annual: 200, currency: "USD" },
-      UK: { monthly: 20, annual: 200, currency: "USD" },
-      DE: { monthly: 20, annual: 200, currency: "USD" },
-      CA: { monthly: 20, annual: 200, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
+    switchMethod: "none",
     hurdleNotes:
       "Flat $20 globally. In India it's often bundled free with Airtel — worth checking if you keep an Indian number — but there's no card arbitrage.",
+    plans: [{ id: "pro", label: "Pro", prices: { IN: USD(20, 200), US: USD(20, 200), UK: USD(20, 200), DE: USD(20, 200), CA: USD(20, 200) } }],
   },
   {
     id: "github-copilot",
     name: "GitHub Copilot",
-    tier: "Pro",
     category: "ai",
     iconSlug: "githubcopilot",
     monogram: "GH",
     brandColor: "#8957E5",
-    prices: {
-      IN: { monthly: 10, annual: 100, currency: "USD" },
-      US: { monthly: 10, annual: 100, currency: "USD" },
-      UK: { monthly: 10, annual: 100, currency: "USD" },
-      DE: { monthly: 10, annual: 100, currency: "USD" },
-      CA: { monthly: 10, annual: 100, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
-    hurdleNotes: "Flat $10/mo worldwide. No regional pricing — nothing to optimize.",
+    switchMethod: "none",
+    hurdleNotes: "Flat USD pricing worldwide. No regional pricing — nothing to optimize.",
+    plans: [
+      { id: "pro", label: "Pro", prices: { IN: USD(10, 100), US: USD(10, 100), UK: USD(10, 100), DE: USD(10, 100), CA: USD(10, 100) } },
+      { id: "pro-plus", label: "Pro+", prices: { IN: USD(39, 390), US: USD(39, 390), UK: USD(39, 390), DE: USD(39, 390), CA: USD(39, 390) } },
+    ],
   },
   {
-    id: "cursor-pro",
+    id: "cursor",
     name: "Cursor",
-    tier: "Pro",
     category: "ai",
     iconSlug: "cursor",
     monogram: "Cu",
     brandColor: "#5B8DEF",
-    prices: {
-      IN: { monthly: 20, annual: 192, currency: "USD" },
-      US: { monthly: 20, annual: 192, currency: "USD" },
-      UK: { monthly: 20, annual: 192, currency: "USD" },
-      DE: { monthly: 20, annual: 192, currency: "USD" },
-      CA: { monthly: 20, annual: 192, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
+    switchMethod: "none",
     hurdleNotes: "Single global USD price. Keep local billing.",
+    plans: [
+      { id: "pro", label: "Pro", prices: { IN: USD(20, 192), US: USD(20, 192), UK: USD(20, 192), DE: USD(20, 192), CA: USD(20, 192) } },
+      { id: "ultra", label: "Ultra", prices: { IN: USD(200), US: USD(200), UK: USD(200), DE: USD(200), CA: USD(200) } },
+    ],
   },
   {
     id: "lovable",
     name: "Lovable",
-    tier: "Pro",
     category: "ai",
     iconSlug: "lovable",
     monogram: "L",
     brandColor: "#FF6B81",
-    prices: {
-      IN: { monthly: 25, annual: 252, currency: "USD" },
-      US: { monthly: 25, annual: 252, currency: "USD" },
-      UK: { monthly: 25, annual: 252, currency: "USD" },
-      DE: { monthly: 25, annual: 252, currency: "USD" },
-      CA: { monthly: 25, annual: 252, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
+    switchMethod: "none",
     hurdleNotes: "Same price everywhere — no India-specific pricing exists. Pay locally.",
+    plans: [
+      { id: "pro", label: "Pro", prices: { IN: USD(25, 252), US: USD(25, 252), UK: USD(25, 252), DE: USD(25, 252), CA: USD(25, 252) } },
+      { id: "business", label: "Business", prices: { IN: USD(50, 504), US: USD(50, 504), UK: USD(50, 504), DE: USD(50, 504), CA: USD(50, 504) } },
+    ],
   },
   {
     id: "midjourney",
     name: "Midjourney",
-    tier: "Basic",
     category: "ai",
     iconSlug: "midjourney",
     monogram: "MJ",
-    brandColor: "#9CA3AF",
-    prices: {
-      IN: { monthly: 10, annual: 96, currency: "USD" },
-      US: { monthly: 10, annual: 96, currency: "USD" },
-      UK: { monthly: 10, annual: 96, currency: "USD" },
-      DE: { monthly: 10, annual: 96, currency: "USD" },
-      CA: { monthly: 10, annual: 96, currency: "USD" },
-    },
+    brandColor: "#4945FF",
     hurdle: "none",
     geoBlocked: false,
-    hurdleNotes: "Flat global USD pricing. Nothing to optimize.",
+    switchMethod: "none",
+    hurdleNotes: "Flat global USD pricing across tiers. Nothing to optimize.",
+    plans: [
+      { id: "basic", label: "Basic", prices: { IN: USD(10, 96), US: USD(10, 96), UK: USD(10, 96), DE: USD(10, 96), CA: USD(10, 96) } },
+      { id: "standard", label: "Standard", prices: { IN: USD(30, 288), US: USD(30, 288), UK: USD(30, 288), DE: USD(30, 288), CA: USD(30, 288) } },
+      { id: "pro", label: "Pro", prices: { IN: USD(60, 576), US: USD(60, 576), UK: USD(60, 576), DE: USD(60, 576), CA: USD(60, 576) } },
+    ],
   },
 
   // ───────────────────────── CLOUD & STORAGE ─────────────────────────
   {
     id: "google-one",
     name: "Google One",
-    tier: "2TB",
     category: "cloud",
     iconSlug: "googledrive",
     monogram: "G1",
     brandColor: "#4285F4",
-    prices: {
-      IN: { monthly: 650, annual: 6500, currency: "INR" },
-      US: { monthly: 9.99, annual: 99.99, currency: "USD" },
-      UK: { monthly: 7.99, annual: 79.99, currency: "GBP" },
-      DE: { monthly: 9.99, annual: 99.99, currency: "EUR" },
-      CA: { monthly: 13.99, annual: 139.99, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "store-region",
     hurdleNotes:
       "Same Google Play country rule as YouTube Premium (one change per year, Indian payment method). Decent saving from the US/Canada; marginal from the UK.",
+    plans: [
+      { id: "100gb", label: "100 GB", prices: { IN: INR(130, 1300), US: USD(1.99, 19.99), UK: GBP(1.59, 15.99), DE: EUR(1.99, 19.99), CA: CAD(2.79, 27.99) } },
+      { id: "200gb", label: "200 GB", prices: { IN: INR(210, 2100), US: USD(2.99, 29.99), UK: GBP(2.49, 24.99), DE: EUR(2.99, 29.99), CA: CAD(4.29, 42.99) } },
+      { id: "2tb", label: "2 TB", prices: { IN: INR(650, 6500), US: USD(9.99, 99.99), UK: GBP(7.99, 79.99), DE: EUR(9.99, 99.99), CA: CAD(13.99, 139.99) } },
+    ],
   },
   {
-    id: "icloud-plus",
+    id: "icloud",
     name: "iCloud+",
-    tier: "200GB",
     category: "cloud",
     iconSlug: "icloud",
     monogram: "iC",
     brandColor: "#3693F3",
-    prices: {
-      IN: { monthly: 219, annual: null, currency: "INR" },
-      US: { monthly: 2.99, annual: null, currency: "USD" },
-      UK: { monthly: 2.99, annual: null, currency: "GBP" },
-      DE: { monthly: 2.99, annual: null, currency: "EUR" },
-      CA: { monthly: 3.99, annual: null, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "account-region",
     hurdleNotes:
-      "Small absolute saving (₹30–40/mo from the US) against the pain of an Apple ID region change. Generally not worth switching for storage alone.",
+      "Small absolute saving against the pain of an Apple ID region change. Generally not worth switching for storage alone.",
+    plans: [
+      { id: "50gb", label: "50 GB", prices: { IN: INR(75), US: USD(0.99), UK: GBP(0.99), DE: EUR(0.99), CA: CAD(1.29) } },
+      { id: "200gb", label: "200 GB", prices: { IN: INR(219), US: USD(2.99), UK: GBP(2.99), DE: EUR(2.99), CA: CAD(3.99) } },
+      { id: "2tb", label: "2 TB", prices: { IN: INR(749), US: USD(9.99), UK: GBP(8.99), DE: EUR(9.99), CA: CAD(12.99) } },
+    ],
   },
   {
     id: "microsoft-365",
     name: "Microsoft 365",
-    tier: "Personal",
     category: "cloud",
-    iconSlug: "microsoft365",
+    iconSlug: "",
     monogram: "M",
     brandColor: "#EB3C00",
-    prices: {
-      IN: { monthly: 489, annual: 4899, currency: "INR" },
-      US: { monthly: 9.99, annual: 99.99, currency: "USD" },
-      UK: { monthly: 8.49, annual: 84.99, currency: "GBP" },
-      DE: { monthly: 10, annual: 99, currency: "EUR" },
-      CA: { monthly: 10.99, annual: 109, currency: "CAD" },
-    },
     hurdle: "low",
     geoBlocked: false,
+    switchMethod: "key-redeem",
     hurdleNotes:
-      "One of the easiest switches: buy a subscription (or activation key) from the Microsoft India store or Indian retailers with an Indian card, redeem on your existing account, use anywhere.",
-    howTo: [
-      "Buy M365 Personal from microsoft.com/en-in (Indian card) or an Indian retailer key.",
-      "Redeem on your Microsoft account.",
-      "Sign in on your devices abroad — no restrictions.",
+      "One of the easiest switches: buy a subscription or activation key from the Microsoft India store or an Indian retailer with an Indian card, redeem on your account, use anywhere.",
+    plans: [
+      { id: "personal", label: "Personal", blurb: "1 person", prices: { IN: INR(489, 4899), US: USD(9.99, 99.99), UK: GBP(8.49, 84.99), DE: EUR(10, 99), CA: CAD(10.99, 109) } },
+      { id: "family", label: "Family", blurb: "up to 6", prices: { IN: INR(619, 6199), US: USD(12.99, 129.99), UK: GBP(10.99, 109.99), DE: EUR(13, 129), CA: CAD(13.99, 139) } },
     ],
   },
   {
     id: "dropbox",
     name: "Dropbox",
-    tier: "Plus 2TB",
     category: "cloud",
     iconSlug: "dropbox",
     monogram: "D",
     brandColor: "#0061FF",
-    prices: {
-      IN: { monthly: 11.99, annual: 119.88, currency: "USD" },
-      US: { monthly: 11.99, annual: 119.88, currency: "USD" },
-      UK: { monthly: 11.99, annual: 119.88, currency: "USD" },
-      DE: { monthly: 11.99, annual: 119.88, currency: "USD" },
-      CA: { monthly: 11.99, annual: 119.88, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
+    switchMethod: "none",
     hurdleNotes: "Effectively uniform USD pricing worldwide. Nothing to optimize.",
+    plans: [
+      { id: "plus", label: "Plus", blurb: "2 TB", prices: { IN: USD(11.99, 119.88), US: USD(11.99, 119.88), UK: USD(11.99, 119.88), DE: USD(11.99, 119.88), CA: USD(11.99, 119.88) } },
+      { id: "professional", label: "Professional", blurb: "3 TB", prices: { IN: USD(19.99, 199.99), US: USD(19.99, 199.99), UK: USD(19.99, 199.99), DE: USD(19.99, 199.99), CA: USD(19.99, 199.99) } },
+    ],
   },
 
   // ───────────────────────── TOOLS ─────────────────────────
   {
-    id: "canva-pro",
+    id: "canva",
     name: "Canva",
-    tier: "Pro",
     category: "tools",
     iconSlug: "canva",
     monogram: "Ca",
     brandColor: "#00C4CC",
-    prices: {
-      IN: { monthly: 499, annual: 3999, currency: "INR" },
-      US: { monthly: 15, annual: 120, currency: "USD" },
-      UK: { monthly: 12.99, annual: 99.99, currency: "GBP" },
-      DE: { monthly: 11.99, annual: 109.99, currency: "EUR" },
-      CA: { monthly: 18.99, annual: 149.99, currency: "CAD" },
-    },
     hurdle: "low",
     geoBlocked: false,
+    switchMethod: "web-billing",
     hurdleNotes:
       "Canva prices by account region and accepts Indian cards without fuss. One of the cleanest big-percentage switches for a tool you use everywhere.",
-    howTo: [
-      "Set account region/billing to India (or sign up with an India IP).",
-      "Pay with an Indian card or UPI.",
-      "Use the same account globally.",
+    plans: [
+      { id: "pro", label: "Pro", blurb: "1 person", prices: { IN: INR(499, 3999), US: USD(15, 120), UK: GBP(12.99, 99.99), DE: EUR(11.99, 109.99), CA: CAD(18.99, 149.99) } },
+      { id: "teams", label: "Teams", blurb: "per person", prices: { IN: INR(400), US: USD(10), UK: GBP(8.5), DE: EUR(9), CA: CAD(12.5) } },
     ],
   },
   {
     id: "adobe-cc",
     name: "Adobe Creative Cloud",
-    tier: "All Apps",
     category: "tools",
     iconSlug: "adobecreativecloud",
     monogram: "Ae",
     brandColor: "#DA1F26",
-    prices: {
-      IN: { monthly: 4230, annual: 50760, currency: "INR" },
-      US: { monthly: 59.99, annual: 659.88, currency: "USD" },
-      UK: { monthly: 56.98, annual: 626.71, currency: "GBP" },
-      DE: { monthly: 67.01, annual: 737.11, currency: "EUR" },
-      CA: { monthly: 69.99, annual: 769.89, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "account-region",
     hurdleNotes:
-      "Adobe ties plans to the store country of your Adobe ID; switching means cancelling (watch the early-termination fee) and re-subscribing via adobe.com/in with an Indian card. Savings are modest from the US, better from Germany/Canada.",
+      "Adobe ties plans to the store country of your Adobe ID; switching means cancelling (watch the early-termination fee) and re-subscribing via adobe.com/in with an Indian card.",
+    plans: [
+      { id: "photography", label: "Photography", blurb: "Lightroom + PS", prices: { IN: INR(1675), US: USD(19.99), UK: GBP(19.97), DE: EUR(23.79), CA: CAD(26.49) } },
+      { id: "all-apps", label: "All Apps", prices: { IN: INR(4230, 50760), US: USD(59.99, 659.88), UK: GBP(56.98, 626.71), DE: EUR(67.01, 737.11), CA: CAD(69.99, 769.89) } },
+    ],
   },
   {
     id: "notion",
     name: "Notion",
-    tier: "Plus",
     category: "tools",
     iconSlug: "notion",
     monogram: "N",
-    brandColor: "#9CA3AF",
-    prices: {
-      IN: { monthly: 12, annual: 120, currency: "USD" },
-      US: { monthly: 12, annual: 120, currency: "USD" },
-      UK: { monthly: 12, annual: 120, currency: "USD" },
-      DE: { monthly: 12, annual: 120, currency: "USD" },
-      CA: { monthly: 12, annual: 120, currency: "USD" },
-    },
+    brandColor: "#0F0F0F",
     hurdle: "none",
     geoBlocked: false,
-    hurdleNotes: "Global USD pricing. The annual plan ($10/mo effective) is the only discount lever.",
+    switchMethod: "none",
+    hurdleNotes: "Global USD pricing. The annual plan is the only discount lever.",
+    plans: [
+      { id: "plus", label: "Plus", prices: { IN: USD(12, 120), US: USD(12, 120), UK: USD(12, 120), DE: USD(12, 120), CA: USD(12, 120) } },
+      { id: "business", label: "Business", prices: { IN: USD(24, 240), US: USD(24, 240), UK: USD(24, 240), DE: USD(24, 240), CA: USD(24, 240) } },
+    ],
   },
   {
     id: "1password",
     name: "1Password",
-    tier: "Individual",
     category: "tools",
     iconSlug: "1password",
     monogram: "1P",
     brandColor: "#3B66BC",
-    prices: {
-      IN: { monthly: 2.99, annual: 35.88, currency: "USD" },
-      US: { monthly: 2.99, annual: 35.88, currency: "USD" },
-      UK: { monthly: 2.99, annual: 35.88, currency: "USD" },
-      DE: { monthly: 2.99, annual: 35.88, currency: "USD" },
-      CA: { monthly: 2.99, annual: 35.88, currency: "USD" },
-    },
     hurdle: "none",
     geoBlocked: false,
+    switchMethod: "none",
     hurdleNotes: "Uniform USD pricing everywhere. Nothing to optimize.",
+    plans: [
+      { id: "individual", label: "Individual", prices: { IN: USD(2.99, 35.88), US: USD(2.99, 35.88), UK: USD(2.99, 35.88), DE: USD(2.99, 35.88), CA: USD(2.99, 35.88) } },
+      { id: "families", label: "Families", blurb: "up to 5", prices: { IN: USD(4.99, 59.88), US: USD(4.99, 59.88), UK: USD(4.99, 59.88), DE: USD(4.99, 59.88), CA: USD(4.99, 59.88) } },
+    ],
   },
   {
     id: "x-premium",
     name: "X Premium",
-    tier: "Premium",
     category: "tools",
     iconSlug: "x",
     monogram: "X",
-    brandColor: "#9CA3AF",
-    prices: {
-      IN: { monthly: 650, annual: 6800, currency: "INR" },
-      US: { monthly: 8, annual: 84, currency: "USD" },
-      UK: { monthly: 9.6, annual: 100.8, currency: "GBP" },
-      DE: { monthly: 9.52, annual: 99.96, currency: "EUR" },
-      CA: { monthly: 10, annual: 105, currency: "CAD" },
-    },
+    brandColor: "#0F0F0F",
     hurdle: "low",
     geoBlocked: false,
+    switchMethod: "web-billing",
     hurdleNotes:
-      "Pricing follows your billing country. The India price is near-parity with the US after conversion — only UK/EU/CA users see a meaningful gap.",
+      "Pricing follows your billing country. India is near-parity with the US after conversion on Premium; UK/EU/CA users see a bigger gap, especially on Premium+.",
+    plans: [
+      { id: "basic", label: "Basic", prices: { IN: INR(243), US: USD(3), UK: GBP(2.8), DE: EUR(2.8), CA: CAD(4) } },
+      { id: "premium", label: "Premium", prices: { IN: INR(650, 6800), US: USD(8, 84), UK: GBP(9.6, 100.8), DE: EUR(9.52, 99.96), CA: CAD(10, 105) } },
+      { id: "premium-plus", label: "Premium+", prices: { IN: INR(1750), US: USD(22, 229), UK: GBP(20.4), DE: EUR(21), CA: CAD(28) } },
+    ],
   },
 
   // ───────────────────────── PROFESSIONAL ─────────────────────────
   {
-    id: "linkedin-career",
+    id: "linkedin",
     name: "LinkedIn Premium",
-    tier: "Career",
     category: "professional",
     iconSlug: "linkedin",
     monogram: "in",
     brandColor: "#0A66C2",
-    prices: {
-      IN: { monthly: 1567, annual: 11567, currency: "INR" },
-      US: { monthly: 39.99, annual: 239.88, currency: "USD" },
-      UK: { monthly: 29.99, annual: 239.88, currency: "GBP" },
-      DE: { monthly: 34.99, annual: 251.88, currency: "EUR" },
-      CA: { monthly: 39.99, annual: 251.88, currency: "CAD" },
-    },
     hurdle: "medium",
     geoBlocked: false,
+    switchMethod: "web-billing",
     hurdleNotes:
-      "LinkedIn quotes prices based on billing country/IP at checkout. Subscribing while in India (or via the Indian app store with an Indian card) locks the lower rate; features are identical worldwide.",
-    howTo: [
-      "Cancel your current Premium cycle.",
-      "On your next India trip (or via Indian app-store billing), re-subscribe with an Indian card.",
-      "Same account, same features, Indian rate.",
+      "LinkedIn quotes prices based on billing country/IP at checkout. Subscribing while in India (or via the Indian app-store with an Indian card) locks the lower rate; features are identical worldwide.",
+    plans: [
+      { id: "career", label: "Career", prices: { IN: INR(1567, 11567), US: USD(39.99, 239.88), UK: GBP(29.99, 239.88), DE: EUR(34.99, 251.88), CA: CAD(39.99, 251.88) } },
+      { id: "business", label: "Business", prices: { IN: INR(2350), US: USD(59.99, 575.88), UK: GBP(49.99), DE: EUR(59.99), CA: CAD(59.99) } },
     ],
   },
   {
     id: "coursera-plus",
     name: "Coursera Plus",
-    tier: "Annual",
     category: "professional",
     iconSlug: "coursera",
     monogram: "Co",
     brandColor: "#0056D2",
-    prices: {
-      IN: { monthly: 4117, annual: 27540, currency: "INR" },
-      US: { monthly: 59, annual: 399, currency: "USD" },
-      UK: { monthly: 59, annual: 399, currency: "USD" },
-      DE: { monthly: 59, annual: 399, currency: "USD" },
-      CA: { monthly: 59, annual: 399, currency: "USD" },
-    },
     hurdle: "low",
     geoBlocked: false,
+    switchMethod: "web-billing",
     hurdleNotes:
       "Coursera applies regional pricing at checkout based on location/billing. Indian regional pricing is meaningfully cheaper on the annual plan; certificates are identical.",
+    plans: [
+      { id: "annual", label: "Annual", prices: { IN: INR(4117, 27540), US: USD(59, 399), UK: USD(59, 399), DE: USD(59, 399), CA: USD(59, 399) } },
+    ],
   },
 ];

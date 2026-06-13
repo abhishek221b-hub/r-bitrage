@@ -1,66 +1,83 @@
-import { Check, IndianRupee } from "lucide-react";
+import { Check, ClipboardCheck, CreditCard, Gem, ListChecks, MapPin, type LucideIcon } from "lucide-react";
 
-export const STEPS = ["Base country", "Your services", "Billing source", "Savings"] as const;
+interface StepDef {
+  label: string;
+  icon: LucideIcon;
+}
+
+export const STEPS: StepDef[] = [
+  { label: "Profile", icon: MapPin },
+  { label: "Services", icon: ListChecks },
+  { label: "Billing", icon: CreditCard },
+  { label: "Savings", icon: Gem },
+  { label: "Plan", icon: ClipboardCheck },
+];
 
 interface StepperProps {
   current: number;
-  /** Highest step the user has unlocked (can navigate back to any ≤ this). */
   maxReached: number;
   onJump: (step: number) => void;
 }
 
 export function Stepper({ current, maxReached, onJump }: StepperProps) {
   return (
-    <header className="z-40 mt-4 sm:sticky sm:top-4">
-      <div className="glass flex items-center gap-3 px-4 py-3 sm:px-5">
-        <div className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver-glow to-accent-cyan shadow-glow">
-            <IndianRupee className="h-5 w-5 text-white" aria-hidden="true" />
-          </div>
-          <div className="hidden sm:block">
-            <p className="font-display text-base font-bold leading-tight text-slate-900">RupeeWise</p>
-            <p className="text-[11px] leading-tight text-slate-500">NRI subscription arbitrage</p>
-          </div>
-        </div>
+    <header className="no-print z-40 mt-4 sm:sticky sm:top-4">
+      <div className="card flex items-center gap-4 px-4 py-3 sm:px-6 sm:py-4">
+        <a className="flex shrink-0 items-center gap-2.5" href="#">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy font-display text-lg font-semibold text-cream-100">
+            ₹
+          </span>
+          <span className="hidden font-display text-lg font-semibold leading-none text-ink lg:block">
+            RupeeWise
+          </span>
+        </a>
 
-        <ol className="ml-auto flex items-center gap-1 sm:gap-2">
-          {STEPS.map((label, i) => {
+        <ol className="ml-auto flex items-center">
+          {STEPS.map((step, i) => {
             const done = i < current;
             const active = i === current;
             const reachable = i <= maxReached;
+            const Icon = step.icon;
             return (
-              <li key={label} className="flex items-center gap-1 sm:gap-2">
+              <li key={step.label} className="flex items-center">
                 <button
                   type="button"
                   disabled={!reachable}
                   onClick={() => reachable && onJump(i)}
                   aria-current={active ? "step" : undefined}
-                  className={`focus-ring flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-colors duration-200 sm:pr-3 ${
-                    reachable ? "cursor-pointer" : "cursor-not-allowed"
-                  } ${active ? "bg-emerald-50" : "hover:bg-slate-100"}`}
+                  className={`focus-ring group flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-opacity duration-200 sm:pr-2 ${
+                    reachable ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+                  }`}
                 >
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-200 ${
-                      done
-                        ? "bg-saver text-white"
-                        : active
-                          ? "bg-saver text-white"
-                          : "bg-slate-200 text-slate-500"
+                    className={`hidden font-display text-sm tabular-nums sm:block ${
+                      active ? "text-gold" : done ? "text-taupe" : "text-taupe-light"
                     }`}
                   >
-                    {done ? <Check className="h-4 w-4" aria-hidden="true" /> : i + 1}
+                    0{i + 1}
                   </span>
                   <span
-                    className={`hidden text-sm font-medium sm:inline ${
-                      active ? "text-saver" : done ? "text-slate-700" : "text-slate-400"
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
+                      active
+                        ? "border-gold bg-navy text-cream-100 ring-2 ring-gold/30"
+                        : done
+                          ? "border-gold bg-gold text-cream-100"
+                          : "border-line bg-cream-100 text-taupe-light"
                     }`}
                   >
-                    {label}
+                    {done ? <Check className="h-4 w-4" aria-hidden="true" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
+                  </span>
+                  <span
+                    className={`hidden text-[11px] font-semibold uppercase tracking-[0.2em] md:inline ${
+                      active ? "text-ink" : done ? "text-taupe-dark" : "text-taupe-light"
+                    }`}
+                  >
+                    {step.label}
                   </span>
                 </button>
                 {i < STEPS.length - 1 && (
                   <span
-                    className={`h-px w-3 sm:w-6 ${i < current ? "bg-saver/50" : "bg-slate-200"}`}
+                    className={`mx-1 h-px w-4 sm:w-8 ${i < current ? "bg-gold/50" : "bg-line"}`}
                     aria-hidden="true"
                   />
                 )}

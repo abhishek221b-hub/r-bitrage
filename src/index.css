@@ -7,28 +7,37 @@
     @apply scroll-smooth;
   }
   body {
-    @apply font-sans text-slate-700 antialiased;
-    background-color: #f6f7fb;
+    @apply font-sans text-taupe antialiased;
+    background-color: #f4eee1;
     background-image:
-      radial-gradient(1100px 520px at 85% -10%, rgba(139, 92, 246, 0.08), transparent 60%),
-      radial-gradient(900px 480px at -10% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
-      radial-gradient(700px 500px at 50% 110%, rgba(34, 211, 238, 0.06), transparent 60%);
+      radial-gradient(1200px 600px at 88% -8%, rgba(176, 141, 79, 0.12), transparent 60%),
+      radial-gradient(900px 520px at -8% 4%, rgba(22, 36, 63, 0.06), transparent 55%);
     background-attachment: fixed;
   }
   ::selection {
-    @apply bg-saver/20 text-slate-900;
+    @apply bg-gold/25 text-ink;
   }
 }
 
 @layer components {
-  .glass {
-    @apply rounded-2xl border border-slate-200/80 bg-white/80 shadow-card backdrop-blur-xl;
+  /* luxury card surface */
+  .card {
+    @apply rounded-2xl border border-line bg-ivory shadow-card;
   }
-  .glass-hover {
-    @apply transition-[border-color,box-shadow,background-color] duration-200 hover:border-slate-300 hover:bg-white hover:shadow-lift;
+  .card-hover {
+    @apply transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lift;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.22em] text-gold;
   }
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saver/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream;
+  }
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-cream-100 shadow-card transition-colors duration-200 hover:bg-navy-light disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-ivory px-4 py-2.5 text-sm font-medium text-taupe-dark transition-colors duration-200 hover:border-gold/40 hover:text-ink;
   }
 }
 
@@ -42,11 +51,11 @@
   }
 }
 
-/* ── Print: report only, light paper ───────────────────────── */
+/* ── Print: report / plan only, light paper ───────────────────────── */
 @media print {
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #2b2722 !important;
   }
   .no-print {
     display: none !important;
@@ -57,10 +66,9 @@
     overflow: visible !important;
     background: #ffffff !important;
   }
-  .print-area .glass {
-    border: 1px solid #e2e8f0 !important;
+  .print-area .card {
+    border: 1px solid #e6dbc6 !important;
     background: #ffffff !important;
     box-shadow: none !important;
-    backdrop-filter: none !important;
   }
 }

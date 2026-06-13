@@ -5,26 +5,20 @@ import { analyzeService, type Billing } from "@/lib/calc";
 import { Analysis } from "@/components/Analysis";
 import { ReportView } from "@/components/ReportView";
 import { StepCountry } from "@/components/StepCountry";
+import { StepPlan } from "@/components/StepPlan";
 import { StepServices } from "@/components/StepServices";
 import { StepSources } from "@/components/StepSources";
 import { Stepper } from "@/components/Stepper";
 
-const STORAGE_KEY = "rupeewise-v2";
+const STORAGE_KEY = "rupeewise-v3";
 
-const DEFAULT_STACK = [
-  "netflix",
-  "spotify",
-  "youtube-premium",
-  "chatgpt-plus",
-  "google-one",
-  "amazon-prime",
-  "linkedin-career",
-];
+const DEFAULT_STACK = ["netflix", "spotify", "youtube-premium", "chatgpt", "google-one", "amazon-prime", "linkedin"];
 
 interface PersistedState {
   residence: CountryCode | null;
   selected: string[];
   sources: Record<string, CountryCode>;
+  plans: Record<string, string>;
 }
 
 function loadState(): PersistedState {
@@ -32,21 +26,25 @@ function loadState(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw) as PersistedState;
-      return { residence: p.residence ?? null, selected: p.selected ?? [], sources: p.sources ?? {} };
+      return {
+        residence: p.residence ?? null,
+        selected: p.selected ?? [],
+        sources: p.sources ?? {},
+        plans: p.plans ?? {},
+      };
     }
   } catch {
     /* corrupted state — fall through to defaults */
   }
-  return { residence: null, selected: DEFAULT_STACK, sources: {} };
+  return { residence: null, selected: DEFAULT_STACK, sources: {}, plans: {} };
 }
 
 const VALID_IDS = new Set(SERVICES.map((s) => s.id));
 
 export default function App() {
   const [state, setState] = useState<PersistedState>(loadState);
-  const { residence, selected, sources } = state;
+  const { residence, selected, sources, plans } = state;
 
-  // Resume at the furthest sensible step on reload.
   const initialStep = residence ? (selected.length > 0 ? 3 : 1) : 0;
   const [step, setStep] = useState(initialStep);
   const [maxReached, setMaxReached] = useState(initialStep);
@@ -63,7 +61,6 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
-  // Effective per-service source: fall back to residence when unset.
   const effectiveSources = useMemo(() => {
     const base = residence ?? "US";
     const out: Record<string, CountryCode> = {};
@@ -76,22 +73,23 @@ export default function App() {
       .filter((id) => VALID_IDS.has(id))
       .map((id) => {
         const service = SERVICES.find((s) => s.id === id)!;
-        return analyzeService(service, effectiveSources[id], billing);
+        return analyzeService(service, plans[id], effectiveSources[id], billing);
       });
-  }, [selected, effectiveSources, billing]);
+  }, [selected, plans, effectiveSources, billing]);
 
   const setResidence = (code: CountryCode) => setState((s) => ({ ...s, residence: code }));
 
   const toggleService = (id: string) =>
     setState((s) => ({
       ...s,
-      selected: s.selected.includes(id)
-        ? s.selected.filter((x) => x !== id)
-        : [...s.selected, id],
+      selected: s.selected.includes(id) ? s.selected.filter((x) => x !== id) : [...s.selected, id],
     }));
 
   const setSource = (id: string, code: CountryCode) =>
     setState((s) => ({ ...s, sources: { ...s.sources, [id]: code } }));
+
+  const setPlan = (id: string, planId: string) =>
+    setState((s) => ({ ...s, plans: { ...s.plans, [id]: planId } }));
 
   const resetSources = () =>
     setState((s) => {
@@ -103,12 +101,7 @@ export default function App() {
   // ── render ────────────────────────────────────────────────
   if (showReport && residence) {
     return (
-      <ReportView
-        analyses={selectedAnalyses}
-        residence={residence}
-        billing={billing}
-        onBack={() => setShowReport(false)}
-      />
+      <ReportView analyses={selectedAnalyses} residence={residence} billing={billing} onBack={() => setShowReport(false)} />
     );
   }
 
@@ -125,20 +118,17 @@ export default function App() {
       <Stepper current={step} maxReached={maxReached} onJump={goto} />
 
       {step === 1 && (
-        <StepServices
-          selected={selected}
-          onToggle={toggleService}
-          onBack={() => goto(0)}
-          onContinue={() => goto(2)}
-        />
+        <StepServices selected={selected} onToggle={toggleService} onBack={() => goto(0)} onContinue={() => goto(2)} />
       )}
 
       {step === 2 && residence && (
         <StepSources
           selected={selected}
           sources={effectiveSources}
+          plans={plans}
           residence={residence}
-          onChange={setSource}
+          onChangeSource={setSource}
+          onChangePlan={setPlan}
           onResetAll={resetSources}
           onBack={() => goto(1)}
           onAnalyze={() => goto(3)}
@@ -152,9 +142,15 @@ export default function App() {
           billing={billing}
           onBilling={setBilling}
           onChangeSource={setSource}
+          onChangePlan={setPlan}
           onEdit={() => goto(1)}
           onReport={() => setShowReport(true)}
+          onPlan={() => goto(4)}
         />
+      )}
+
+      {step === 4 && residence && (
+        <StepPlan analyses={selectedAnalyses} residence={residence} billing={billing} onBack={() => goto(3)} />
       )}
     </div>
   );

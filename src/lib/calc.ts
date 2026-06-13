@@ -1,5 +1,5 @@
 import { COUNTRIES, toINR, type CountryCode } from "@/data/countries";
-import type { Service } from "@/data/services";
+import type { Plan, Service } from "@/data/services";
 
 export type Billing = "monthly" | "annual";
 
@@ -7,31 +7,33 @@ export type Verdict = "switch" | "marginal" | "parity" | "optimal" | "keep-local
 
 export interface ServiceAnalysis {
   service: Service;
+  /** The chosen tier / sub-class */
+  plan: Plan;
   /** The country the user currently pays this subscription from */
   fromCountry: CountryCode;
-  /** Source-country price for the chosen billing period, in source currency */
   localPrice: number | null;
   localCurrency: string;
-  /** India price for the chosen billing period, in its listed currency */
   indiaPrice: number | null;
   indiaCurrency: string;
-  /** Both converted to INR for the chosen billing period */
   localINR: number;
   indiaINR: number;
   savingsINR: number;
   savingsPct: number;
-  /** true when the annual figure is estimated as monthly x12 */
   localEstimated: boolean;
   indiaEstimated: boolean;
   verdict: Verdict;
 }
 
+export function resolvePlan(service: Service, planId: string | undefined): Plan {
+  return service.plans.find((p) => p.id === planId) ?? service.plans[0];
+}
+
 function periodPrice(
-  service: Service,
+  plan: Plan,
   country: CountryCode,
   billing: Billing
 ): { price: number | null; currency: string; estimated: boolean } {
-  const p = service.prices[country];
+  const p = plan.prices[country];
   if (!p) return { price: null, currency: "INR", estimated: false };
   if (billing === "monthly") {
     if (p.monthly != null) return { price: p.monthly, currency: p.currency, estimated: false };
@@ -45,11 +47,13 @@ function periodPrice(
 
 export function analyzeService(
   service: Service,
+  planId: string | undefined,
   fromCountry: CountryCode,
   billing: Billing
 ): ServiceAnalysis {
-  const local = periodPrice(service, fromCountry, billing);
-  const india = periodPrice(service, "IN", billing);
+  const plan = resolvePlan(service, planId);
+  const local = periodPrice(plan, fromCountry, billing);
+  const india = periodPrice(plan, "IN", billing);
 
   const localINR = local.price != null ? toINR(local.price, local.currency) : 0;
   const indiaINR = india.price != null ? toINR(india.price, india.currency) : 0;
@@ -71,6 +75,7 @@ export function analyzeService(
 
   return {
     service,
+    plan,
     fromCountry,
     localPrice: local.price,
     localCurrency: local.currency,
@@ -88,20 +93,19 @@ export function analyzeService(
 
 export const VERDICT_META: Record<
   Verdict,
-  { label: string; short: string; tone: "green" | "amber" | "slate" | "rose" }
+  { label: string; short: string; tone: "gold" | "sage" | "amber" | "taupe" | "clay" }
 > = {
-  switch: { label: "Switch to India billing", short: "Switch", tone: "green" },
+  switch: { label: "Switch to India billing", short: "Switch", tone: "sage" },
   marginal: { label: "Marginal — probably not worth it", short: "Marginal", tone: "amber" },
-  parity: { label: "Global pricing — keep local", short: "Parity", tone: "slate" },
-  optimal: { label: "Already on India billing", short: "Optimal", tone: "green" },
-  "keep-local": { label: "Geo-blocked — keep local", short: "Geo-blocked", tone: "rose" },
+  parity: { label: "Global pricing — keep local", short: "Parity", tone: "taupe" },
+  optimal: { label: "Already on India billing", short: "Optimal", tone: "gold" },
+  "keep-local": { label: "Geo-blocked — keep local", short: "Geo-blocked", tone: "clay" },
 };
 
 export interface PortfolioSummary {
   usedCount: number;
   switchable: ServiceAnalysis[];
   blocked: ServiceAnalysis[];
-  /** No action needed — global pricing, marginal savings, or already on India billing */
   parity: ServiceAnalysis[];
   localTotalINR: number;
   optimizedTotalINR: number;
@@ -109,7 +113,6 @@ export interface PortfolioSummary {
   savingsPct: number;
 }
 
-/** Summarize the user's selected stack. Savings are only counted for "switch" verdicts. */
 export function summarizePortfolio(analyses: ServiceAnalysis[]): PortfolioSummary {
   const switchable = analyses.filter((a) => a.verdict === "switch");
   const blocked = analyses.filter((a) => a.verdict === "keep-local");
@@ -147,7 +150,6 @@ export function formatINR(amount: number): string {
   return `₹${Math.round(amount).toLocaleString("en-IN")}`;
 }
 
-/** Convert an INR amount into a country's currency for display */
 export function inrToLocal(amountINR: number, country: CountryCode): string {
   const c = COUNTRIES[country];
   return formatMoney(amountINR / c.fxToINR, c.currency, 0);
