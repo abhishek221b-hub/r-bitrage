@@ -37,7 +37,7 @@ export function StepSources({
     <div className="mx-auto w-full max-w-3xl px-5 pb-28 pt-10">
       <div className="animate-fade-up text-center">
         <p className="eyebrow">Step 3 — billing source</p>
-        <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-surface-950 sm:text-5xl">
+        <h2 className="headline mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Set your tier &amp; where you pay.
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-surface-600">

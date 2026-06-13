@@ -28,7 +28,7 @@ export function StepPlan({ analyses, residence, billing, onBack }: StepPlanProps
     <div className="mx-auto w-full max-w-4xl px-5 pb-28 pt-10">
       <div className="animate-fade-up text-center">
         <p className="eyebrow">Step 5 — your plan</p>
-        <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-surface-950 sm:text-5xl">How to capture it.</h2>
+        <h2 className="headline mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">How to capture it.</h2>
         <p className="mx-auto mt-4 max-w-xl text-surface-600">
           A step-by-step plan to move your subscriptions to Indian billing — grouped by how
           each one is done, with the savings each move unlocks.

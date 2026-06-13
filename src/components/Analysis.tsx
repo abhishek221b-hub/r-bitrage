@@ -37,7 +37,7 @@ export function Analysis({
       <section className="mt-9 flex flex-wrap items-end gap-4">
         <div className="animate-fade-up">
           <p className="eyebrow">Step 4 — your savings</p>
-          <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-surface-950 sm:text-5xl">A clearer picture.</h2>
+          <h2 className="headline mt-2 font-display text-4xl font-bold tracking-tight sm:text-5xl">A clearer picture.</h2>
           <p className="mt-2 text-surface-600">
             {summary.usedCount} services · based in {COUNTRIES[residence].name} · adjust any tier or
             billing source below to re-run instantly.

@@ -186,6 +186,15 @@
     @apply text-xs font-semibold uppercase tracking-[0.22em] text-saver;
   }
 
+  /* Multicolor headline that fades from a deep dark shade into brighter hues */
+  .headline {
+    background-image: linear-gradient(115deg, #0f172a 0%, #4338ca 34%, #7c3aed 56%, #0891b2 78%, #10b981 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-size: 200% 100%;
+  }
+
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saver/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
   }

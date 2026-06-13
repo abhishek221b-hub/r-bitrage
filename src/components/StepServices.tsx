@@ -35,7 +35,7 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
     <div className="mx-auto w-full max-w-6xl px-5 pb-28 pt-10">
       <div className="animate-fade-up text-center">
         <p className="eyebrow">Step 2 — your services</p>
-        <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h2 className="headline mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Which subscriptions do you keep?
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-slate-400">
@@ -86,7 +86,7 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
             >
               <BrandIcon slug={s.iconSlug} monogram={s.monogram} color={s.brandColor} size={42} />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-base font-semibold text-white">{s.name}</p>
+                <p className="truncate font-display text-base font-semibold text-surface-900">{s.name}</p>
                 <p className="truncate text-xs text-slate-500">
                   {CATEGORY_META[s.category].label}
                   {s.plans.length > 1 ? ` · ${s.plans.length} tiers` : ""}
@@ -116,7 +116,7 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
             Back
           </button>
           <p className="text-sm text-slate-400">
-            <span className="font-display text-base font-semibold text-white">{selected.length}</span> selected
+            <span className="font-display text-base font-semibold text-surface-900">{selected.length}</span> selected
           </p>
           <button onClick={onContinue} disabled={selected.length === 0} className="btn-primary">
             Continue
