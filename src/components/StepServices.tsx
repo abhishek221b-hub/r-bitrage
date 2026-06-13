@@ -19,9 +19,9 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SERVICES.filter((s) => category === "all" || s.category === category).filter(
-      (s) => q === "" || s.name.toLowerCase().includes(q)
-    );
+    return SERVICES.filter((s) => category === "all" || s.category === category)
+      .filter((s) => q === "" || s.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
   }, [category, query]);
 
   const chip = (on: boolean) =>

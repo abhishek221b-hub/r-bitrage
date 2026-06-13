@@ -27,6 +27,14 @@ import {
   siTidal,
   siStrava,
   siCrunchyroll,
+  siAmazonmusic,
+  siYoutubemusic,
+  siMax,
+  siDeepl,
+  siGrammarly,
+  siFigma,
+  siUdemy,
+  siDuolingo,
   type SimpleIcon,
 } from "simple-icons";
 
@@ -58,6 +66,14 @@ const ICONS: Record<string, SimpleIcon> = {
   tidal: siTidal,
   strava: siStrava,
   crunchyroll: siCrunchyroll,
+  amazonmusic: siAmazonmusic,
+  youtubemusic: siYoutubemusic,
+  max: siMax,
+  deepl: siDeepl,
+  grammarly: siGrammarly,
+  figma: siFigma,
+  udemy: siUdemy,
+  duolingo: siDuolingo,
 };
 
 interface CustomIcon {

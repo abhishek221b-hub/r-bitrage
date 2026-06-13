@@ -90,7 +90,9 @@ export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, i
             <span className="text-xs font-normal text-surface-500">{period}{analysis.indiaEstimated ? "*" : ""}</span>
           </p>
           <p className={`text-xs font-medium ${positive ? "text-saver-dim" : "text-surface-500"}`}>
-            {notSoldHere
+            {analysis.indiaPrice == null
+              ? "not sold in India"
+              : notSoldHere
               ? "India-only option"
               : analysis.savingsINR > 0
                 ? `save ${formatMoney(savingsLocal, analysis.localCurrency)} (${Math.round(analysis.savingsPct)}%)`
