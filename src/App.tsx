@@ -118,18 +118,18 @@ export default function App() {
       <header className="z-40 mt-4 sm:sticky sm:top-4">
         <div className="glass flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan shadow-glow">
-              <IndianRupee className="h-5 w-5 text-ink-950" aria-hidden="true" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver-glow to-accent-cyan shadow-glow">
+              <IndianRupee className="h-5 w-5 text-white" aria-hidden="true" />
             </div>
             <div>
-              <p className="font-display text-base font-bold leading-tight text-white">RupeeWise</p>
+              <p className="font-display text-base font-bold leading-tight text-slate-900">RupeeWise</p>
               <p className="text-[11px] leading-tight text-slate-500">NRI subscription arbitrage</p>
             </div>
           </div>
 
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {/* country switcher */}
-            <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-ink-900/70 p-1" role="group" aria-label="Residence country">
+            <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1" role="group" aria-label="Residence country">
               {RESIDENCE_COUNTRIES.map((code) => (
                 <button
                   key={code}
@@ -137,8 +137,8 @@ export default function App() {
                   aria-pressed={residence === code}
                   className={`focus-ring flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors duration-200 ${
                     residence === code
-                      ? "bg-white/10 text-white"
-                      : "text-slate-500 hover:text-slate-300"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-500 hover:text-slate-700"
                   }`}
                 >
                   <Flag code={code} className="h-3.5 w-5" />
@@ -148,14 +148,14 @@ export default function App() {
             </div>
 
             {/* billing toggle */}
-            <div className="flex items-center rounded-xl border border-white/10 bg-ink-900/70 p-1" role="group" aria-label="Billing period">
+            <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100/80 p-1" role="group" aria-label="Billing period">
               {(["monthly", "annual"] as Billing[]).map((b) => (
                 <button
                   key={b}
                   onClick={() => setBilling(b)}
                   aria-pressed={billing === b}
                   className={`focus-ring cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium capitalize transition-colors duration-200 ${
-                    billing === b ? "bg-saver/20 text-saver-glow" : "text-slate-500 hover:text-slate-300"
+                    billing === b ? "bg-white text-saver shadow-sm" : "text-slate-500 hover:text-slate-700"
                   }`}
                 >
                   {b}
@@ -166,7 +166,7 @@ export default function App() {
             <button
               onClick={() => setShowReport(true)}
               disabled={usedAnalyses.length === 0}
-              className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-xl bg-saver px-4 py-2 text-sm font-semibold text-ink-950 shadow-glow transition-colors duration-200 hover:bg-saver-glow disabled:cursor-not-allowed disabled:opacity-40"
+              className="focus-ring inline-flex cursor-pointer items-center gap-2 rounded-xl bg-saver px-4 py-2 text-sm font-semibold text-white shadow-glow transition-colors duration-200 hover:bg-saver-dim disabled:cursor-not-allowed disabled:opacity-40"
             >
               <FileBarChart2 className="h-4 w-4" aria-hidden="true" />
               Report
@@ -178,11 +178,11 @@ export default function App() {
       {/* ── bento stats ────────────────────────────────────── */}
       <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Your savings summary">
         <div className="glass animate-fade-up p-5">
-          <div className="mb-3 flex items-center gap-2 text-sm text-slate-400">
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-500">
             <Wallet className="h-4 w-4 text-accent-cyan" aria-hidden="true" />
             Your stack ({summary.usedCount})
           </div>
-          <p className="font-display text-3xl font-bold text-white">
+          <p className="font-display text-3xl font-bold text-slate-900">
             {formatINR(summary.localTotalINR)}
             <span className="text-sm font-normal text-slate-500">/{period}</span>
           </p>
@@ -191,16 +191,16 @@ export default function App() {
           </p>
         </div>
 
-        <div className="glass animate-fade-up relative overflow-hidden border-saver/25 p-5" style={{ animationDelay: "60ms" }}>
+        <div className="glass animate-fade-up relative overflow-hidden border-emerald-200 p-5" style={{ animationDelay: "60ms" }}>
           <div
-            className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-saver/15 blur-2xl"
+            className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-400/20 blur-2xl"
             aria-hidden="true"
           />
           <div className="mb-3 flex items-center gap-2 text-sm text-saver">
             <TrendingDown className="h-4 w-4" aria-hidden="true" />
             Potential savings
           </div>
-          <p className="font-display text-3xl font-bold text-saver-glow">
+          <p className="font-display text-3xl font-bold text-saver">
             {formatINR(summary.totalSavingsINR)}
             <span className="text-sm font-normal text-saver/60">/{period}</span>
           </p>
@@ -210,11 +210,11 @@ export default function App() {
         </div>
 
         <div className="glass animate-fade-up p-5" style={{ animationDelay: "120ms" }}>
-          <div className="mb-3 flex items-center gap-2 text-sm text-slate-400">
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-500">
             <BadgeCheck className="h-4 w-4 text-saver" aria-hidden="true" />
             Worth switching
           </div>
-          <p className="font-display text-3xl font-bold text-white">
+          <p className="font-display text-3xl font-bold text-slate-900">
             {summary.switchable.length}
             <span className="text-sm font-normal text-slate-500"> of {summary.usedCount}</span>
           </p>
@@ -226,11 +226,11 @@ export default function App() {
         </div>
 
         <div className="glass animate-fade-up p-5" style={{ animationDelay: "180ms" }}>
-          <div className="mb-3 flex items-center gap-2 text-sm text-slate-400">
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-500">
             <ShieldAlert className="h-4 w-4 text-accent-rose" aria-hidden="true" />
             Keep local
           </div>
-          <p className="font-display text-3xl font-bold text-white">
+          <p className="font-display text-3xl font-bold text-slate-900">
             {summary.blocked.length + summary.parity.length}
             <span className="text-sm font-normal text-slate-500"> services</span>
           </p>
@@ -247,8 +247,8 @@ export default function App() {
           aria-pressed={category === "all"}
           className={`focus-ring cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${
             category === "all"
-              ? "border-saver/40 bg-saver/15 text-saver-glow"
-              : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-200"
+              ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+              : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
           }`}
         >
           All ({SERVICES.length})
@@ -262,8 +262,8 @@ export default function App() {
               aria-pressed={category === c}
               className={`focus-ring cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${
                 category === c
-                  ? "border-saver/40 bg-saver/15 text-saver-glow"
-                  : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-200"
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
               }`}
             >
               {CATEGORY_META[c].label} ({count})
@@ -273,7 +273,7 @@ export default function App() {
 
         <div className="relative ml-auto w-full sm:w-64">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
           />
           <label htmlFor="service-search" className="sr-only">
@@ -285,7 +285,7 @@ export default function App() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search services…"
-            className="focus-ring w-full rounded-xl border border-white/10 bg-ink-900/70 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-600"
+            className="focus-ring w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-card placeholder:text-slate-400"
           />
         </div>
       </section>
@@ -310,7 +310,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mt-12 border-t border-white/[0.06] pt-6 text-center text-xs leading-relaxed text-slate-600">
+      <footer className="mt-12 border-t border-slate-200 pt-6 text-center text-xs leading-relaxed text-slate-400">
         Indicative list prices verified {PRICES_LAST_VERIFIED} · FX snapshot {FX_LAST_UPDATED} ($1 ≈ ₹
         {COUNTRIES.US.fxToINR}, £1 ≈ ₹{COUNTRIES.UK.fxToINR}, €1 ≈ ₹{COUNTRIES.DE.fxToINR}, C$1 ≈ ₹
         {COUNTRIES.CA.fxToINR}) · * estimated from the other billing period · Always re-verify

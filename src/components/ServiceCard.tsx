@@ -7,10 +7,10 @@ import { BrandIcon } from "./BrandIcon";
 import { Flag } from "./Flag";
 
 const TONE_CLASSES: Record<string, string> = {
-  green: "border-saver/30 bg-saver/10 text-saver-glow",
-  amber: "border-accent-amber/30 bg-accent-amber/10 text-accent-amber",
-  slate: "border-slate-400/20 bg-slate-400/10 text-slate-300",
-  rose: "border-accent-rose/30 bg-accent-rose/10 text-accent-rose",
+  green: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  amber: "border-amber-200 bg-amber-50 text-amber-700",
+  slate: "border-slate-200 bg-slate-100 text-slate-600",
+  rose: "border-rose-200 bg-rose-50 text-rose-600",
 };
 
 const HURDLE_LABEL: Record<string, string> = {
@@ -39,14 +39,14 @@ export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, 
   return (
     <article
       className={`glass glass-hover animate-fade-up relative flex flex-col overflow-hidden ${
-        used ? "ring-1 ring-saver/25" : ""
+        used ? "ring-1 ring-saver/30" : ""
       }`}
       style={{ animationDelay: `${Math.min(index, 11) * 40}ms` }}
     >
       <div className="flex items-start gap-3 p-5 pb-4">
         <BrandIcon slug={service.iconSlug} monogram={service.monogram} color={service.brandColor} size={44} />
         <div className="min-w-0 flex-1">
-          <h3 className="font-display truncate text-base font-semibold text-white">{service.name}</h3>
+          <h3 className="font-display truncate text-base font-semibold text-slate-900">{service.name}</h3>
           <p className="truncate text-sm text-slate-500">
             {service.tier} · {CATEGORY_META[service.category].label}
           </p>
@@ -59,25 +59,25 @@ export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, 
       </div>
 
       {/* price comparison */}
-      <div className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-white/[0.06] bg-ink-900/60 p-3">
+      <div className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-1.5">
             <Flag code={residence} className="h-3.5 w-5" />
             <span className="text-[11px] uppercase tracking-wide text-slate-500">{COUNTRIES[residence].code}</span>
           </div>
-          <p className="truncate font-display text-lg font-semibold text-white">
+          <p className="truncate font-display text-lg font-semibold text-slate-900">
             {analysis.localPrice != null ? formatMoney(analysis.localPrice, analysis.localCurrency) : "—"}
             <span className="text-xs font-normal text-slate-500">{period}{analysis.localEstimated ? "*" : ""}</span>
           </p>
           <p className="text-xs text-slate-500">{formatINR(analysis.localINR)}</p>
         </div>
-        <ArrowRight className="h-4 w-4 text-slate-600" aria-hidden="true" />
+        <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
         <div className="min-w-0 text-right">
           <div className="mb-1 flex items-center justify-end gap-1.5">
             <span className="text-[11px] uppercase tracking-wide text-slate-500">IN</span>
             <Flag code="IN" className="h-3.5 w-5" />
           </div>
-          <p className="truncate font-display text-lg font-semibold text-white">
+          <p className="truncate font-display text-lg font-semibold text-slate-900">
             {analysis.indiaPrice != null ? formatMoney(analysis.indiaPrice, analysis.indiaCurrency) : "—"}
             <span className="text-xs font-normal text-slate-500">{period}{analysis.indiaEstimated ? "*" : ""}</span>
           </p>
@@ -97,8 +97,8 @@ export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, 
           aria-pressed={used}
           className={`focus-ring inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-200 ${
             used
-              ? "border-saver/40 bg-saver/15 text-saver-glow hover:bg-saver/20"
-              : "border-white/10 bg-white/[0.04] text-slate-400 hover:border-white/20 hover:text-slate-200"
+              ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+              : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
           }`}
         >
           {used ? <Check className="h-4 w-4" aria-hidden="true" /> : <ListChecks className="h-4 w-4" aria-hidden="true" />}
@@ -107,7 +107,7 @@ export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, 
         <button
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-400 transition-colors duration-200 hover:text-white"
+          className="focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-500 transition-colors duration-200 hover:text-slate-900"
         >
           {HURDLE_LABEL[service.hurdle]}
           <ChevronDown
@@ -118,15 +118,15 @@ export function ServiceCard({ analysis, residence, billing, used, onToggleUsed, 
       </div>
 
       {open && (
-        <div className="animate-fade-in border-t border-white/[0.06] bg-ink-900/40 p-5 text-sm leading-relaxed text-slate-400">
+        <div className="animate-fade-in border-t border-slate-200 bg-slate-50/70 p-5 text-sm leading-relaxed text-slate-600">
           <p className="flex items-start gap-2">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" aria-hidden="true" />
             <span>{service.hurdleNotes}</span>
           </p>
           {service.howTo && (
-            <ol className="mt-3 space-y-1.5 border-l border-white/10 pl-4">
+            <ol className="mt-3 space-y-1.5 border-l border-slate-200 pl-4">
               {service.howTo.map((step, i) => (
-                <li key={i} className="text-slate-400">
+                <li key={i} className="text-slate-600">
                   <span className="mr-1.5 font-display text-xs font-semibold text-saver">{i + 1}.</span>
                   {step}
                 </li>

@@ -59,7 +59,7 @@ export function BrandIcon({ slug, monogram, color, size = 40 }: BrandIconProps) 
   const icon = ICONS[slug];
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-xl border border-white/10"
+      className="flex shrink-0 items-center justify-center rounded-xl border border-black/[0.06]"
       style={{
         width: size,
         height: size,

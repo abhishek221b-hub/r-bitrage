@@ -12,11 +12,9 @@ import { formatINR, type ServiceAnalysis } from "@/lib/calc";
 
 interface SavingsChartProps {
   analyses: ServiceAnalysis[];
-  /** light = print/report styling */
-  light?: boolean;
 }
 
-export function SavingsChart({ analyses, light = false }: SavingsChartProps) {
+export function SavingsChart({ analyses }: SavingsChartProps) {
   const data = analyses
     .filter((a) => a.savingsINR > 0 && a.verdict === "switch")
     .sort((a, b) => b.savingsINR - a.savingsINR)
@@ -35,19 +33,14 @@ export function SavingsChart({ analyses, light = false }: SavingsChartProps) {
     );
   }
 
-  const axisColor = light ? "#475569" : "#64748b";
-
   return (
     <div style={{ height: Math.max(220, data.length * 44) }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24, top: 4, bottom: 4 }}>
-          <CartesianGrid
-            horizontal={false}
-            stroke={light ? "#e2e8f0" : "rgba(255,255,255,0.06)"}
-          />
+          <CartesianGrid horizontal={false} stroke="#e2e8f0" />
           <XAxis
             type="number"
-            tick={{ fill: axisColor, fontSize: 12 }}
+            tick={{ fill: "#64748b", fontSize: 12 }}
             tickFormatter={(v: number) => `₹${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k`}
             axisLine={false}
             tickLine={false}
@@ -56,18 +49,19 @@ export function SavingsChart({ analyses, light = false }: SavingsChartProps) {
             type="category"
             dataKey="name"
             width={130}
-            tick={{ fill: light ? "#0f172a" : "#cbd5e1", fontSize: 12 }}
+            tick={{ fill: "#0f172a", fontSize: 12 }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: light ? "rgba(15,23,42,0.04)" : "rgba(255,255,255,0.04)" }}
+            cursor={{ fill: "rgba(15,23,42,0.04)" }}
             contentStyle={{
-              background: light ? "#ffffff" : "#0d1322",
-              border: `1px solid ${light ? "#e2e8f0" : "rgba(255,255,255,0.1)"}`,
+              background: "#ffffff",
+              border: "1px solid #e2e8f0",
               borderRadius: 12,
-              color: light ? "#0f172a" : "#f8fafc",
+              color: "#0f172a",
               fontSize: 13,
+              boxShadow: "0 8px 24px -8px rgba(15,23,42,0.15)",
             }}
             formatter={(value) => [formatINR(Number(value)), "Savings"]}
           />

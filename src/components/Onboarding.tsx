@@ -11,24 +11,24 @@ export function Onboarding({ onSelect }: OnboardingProps) {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-16">
       <div className="mx-auto w-full max-w-3xl text-center">
-        <div className="animate-fade-up mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-sm text-slate-300 backdrop-blur">
+        <div className="animate-fade-up mb-8 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-4 py-1.5 text-sm text-slate-600 shadow-card backdrop-blur">
           <Sparkles className="h-4 w-4 text-saver" aria-hidden="true" />
           {SERVICES.length} services · 5 countries · prices verified {PRICES_LAST_VERIFIED}
         </div>
 
         <h1
-          className="animate-fade-up font-display text-5xl font-bold leading-tight tracking-tight text-white sm:text-6xl"
+          className="animate-fade-up font-display text-5xl font-bold leading-tight tracking-tight text-slate-900 sm:text-6xl"
           style={{ animationDelay: "60ms" }}
         >
           Your subscriptions,
           <br />
-          <span className="bg-gradient-to-r from-saver via-accent-cyan to-accent-violet bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-saver-glow via-accent-cyan to-accent-violet bg-clip-text text-transparent">
             at Indian prices.
           </span>
         </h1>
 
         <p
-          className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-400"
+          className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-600"
           style={{ animationDelay: "120ms" }}
         >
           RupeeWise compares what you pay for Netflix, Spotify, AI tools, cloud
@@ -52,10 +52,10 @@ export function Onboarding({ onSelect }: OnboardingProps) {
                   style={{ animationDelay: `${220 + i * 60}ms` }}
                 >
                   <Flag code={code} className="h-8 w-12" />
-                  <span className="font-display text-base font-semibold text-white">
+                  <span className="font-display text-base font-semibold text-slate-900">
                     {c.name}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-sm text-slate-400 transition-colors duration-200 group-hover:text-saver">
+                  <span className="inline-flex items-center gap-1 text-sm text-slate-500 transition-colors duration-200 group-hover:text-saver">
                     {c.currency} → INR
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
@@ -69,7 +69,7 @@ export function Onboarding({ onSelect }: OnboardingProps) {
         </div>
 
         <div
-          className="animate-fade-up mx-auto mt-12 flex max-w-lg items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] p-4 text-left text-sm text-slate-400"
+          className="animate-fade-up mx-auto mt-12 flex max-w-lg items-start gap-3 rounded-xl border border-slate-200 bg-white/70 p-4 text-left text-sm text-slate-600 shadow-card"
           style={{ animationDelay: "480ms" }}
         >
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-saver" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function Onboarding({ onSelect }: OnboardingProps) {
         </div>
       </div>
 
-      <footer className="absolute bottom-6 flex items-center gap-2 text-xs text-slate-600">
+      <footer className="absolute bottom-6 flex items-center gap-2 text-xs text-slate-400">
         <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
         RupeeWise — indicative list prices, always re-verify before switching.
       </footer>

@@ -7,7 +7,7 @@ interface FlagProps {
 
 /** Simplified SVG country flags (no emoji — consistent across platforms). */
 export function Flag({ code, className = "h-5 w-7" }: FlagProps) {
-  const common = `${className} rounded-[3px] shadow-sm ring-1 ring-white/15`;
+  const common = `${className} rounded-[3px] shadow-sm ring-1 ring-black/10`;
   switch (code) {
     case "IN":
       return (
