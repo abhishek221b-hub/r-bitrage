@@ -24,10 +24,10 @@ export function Stepper({ current, maxReached, onJump }: StepperProps) {
     <header className="no-print z-40 mt-4 sm:sticky sm:top-4">
       <div className="glass flex items-center gap-4 px-4 py-3 sm:px-6 sm:py-4">
         <a className="flex shrink-0 items-center gap-2.5" href="#">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan font-display text-lg font-semibold text-ink-950 shadow-glow">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan font-display text-lg font-semibold text-white shadow-glow">
             ₹
           </span>
-          <span className="hidden font-display text-lg font-semibold leading-none text-white lg:block">
+          <span className="hidden font-display text-lg font-semibold leading-none text-surface-950 lg:block">
             RupeeWise
           </span>
         </a>
@@ -51,7 +51,7 @@ export function Stepper({ current, maxReached, onJump }: StepperProps) {
                 >
                   <span
                     className={`hidden font-display text-sm tabular-nums sm:block ${
-                      active ? "text-saver" : done ? "text-slate-400" : "text-slate-600"
+                      active ? "text-saver" : done ? "text-surface-500" : "text-surface-400"
                     }`}
                   >
                     0{i + 1}
@@ -59,17 +59,17 @@ export function Stepper({ current, maxReached, onJump }: StepperProps) {
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
                       active
-                        ? "border-saver bg-saver text-ink-950 ring-2 ring-saver/30"
+                        ? "liquid-glass text-saver ring-2 ring-saver/40"
                         : done
-                          ? "border-saver/60 bg-saver/20 text-saver-glow"
-                          : "border-white/10 bg-white/[0.04] text-slate-500"
+                          ? "border-saver/50 bg-saver/15 text-saver"
+                          : "border-surface-300 bg-surface-100 text-surface-400"
                     }`}
                   >
                     {done ? <Check className="h-4 w-4" aria-hidden="true" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
                   </span>
                   <span
                     className={`hidden text-[11px] font-semibold uppercase tracking-[0.2em] md:inline ${
-                      active ? "text-white" : done ? "text-slate-300" : "text-slate-600"
+                      active ? "text-surface-950" : done ? "text-surface-600" : "text-surface-400"
                     }`}
                   >
                     {step.label}
@@ -77,7 +77,7 @@ export function Stepper({ current, maxReached, onJump }: StepperProps) {
                 </button>
                 {i < STEPS.length - 1 && (
                   <span
-                    className={`mx-1 h-px w-4 sm:w-8 ${i < current ? "bg-saver/50" : "bg-white/10"}`}
+                    className={`mx-1 h-px w-4 sm:w-8 ${i < current ? "bg-saver/50" : "bg-surface-300"}`}
                     aria-hidden="true"
                   />
                 )}

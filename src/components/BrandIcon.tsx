@@ -98,7 +98,7 @@ const CUSTOM: Record<string, CustomIcon> = {
   },
 };
 
-/** Lighten brand colours that would vanish on the dark glass background. */
+/** Darken brand colours that are too light for the white glass background. */
 function displayColor(hex: string): string {
   const h = hex.replace("#", "");
   if (h.length !== 6) return hex;
@@ -106,7 +106,7 @@ function displayColor(hex: string): string {
   const g = parseInt(h.slice(2, 4), 16);
   const b = parseInt(h.slice(4, 6), 16);
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return lum < 0.24 ? "#E8EAED" : hex;
+  return lum > 0.75 ? "#333333" : hex;
 }
 
 interface BrandIconProps {
@@ -158,7 +158,7 @@ export function BrandIcon({ slug, monogram, color, size = 44 }: BrandIconProps) 
 
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-xl border border-white/10"
+      className="flex shrink-0 items-center justify-center rounded-xl border border-surface-200"
       style={chipStyle}
       aria-hidden="true"
     >

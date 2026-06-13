@@ -3,6 +3,7 @@ import { type CountryCode } from "@/data/countries";
 import { SERVICES } from "@/data/services";
 import { analyzeService, type Billing } from "@/lib/calc";
 import { Analysis } from "@/components/Analysis";
+import { FxTicker } from "@/components/FxTicker";
 import { ReportView } from "@/components/ReportView";
 import { StepCountry } from "@/components/StepCountry";
 import { StepPlan } from "@/components/StepPlan";
@@ -12,7 +13,7 @@ import { Stepper } from "@/components/Stepper";
 
 const STORAGE_KEY = "rupeewise-v3";
 
-const DEFAULT_STACK = ["netflix", "spotify", "youtube-premium", "chatgpt", "google-one", "amazon-prime", "linkedin"];
+const DEFAULT_STACK: string[] = [];
 
 interface PersistedState {
   residence: CountryCode | null;
@@ -108,6 +109,9 @@ export default function App() {
   if (step === 0) {
     return (
       <div className="min-h-screen">
+        <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+          <FxTicker />
+        </div>
         <StepCountry value={residence} onSelect={setResidence} onContinue={() => goto(1)} />
       </div>
     );
@@ -116,6 +120,7 @@ export default function App() {
   return (
     <div className="mx-auto min-h-screen max-w-7xl px-4 sm:px-6">
       <Stepper current={step} maxReached={maxReached} onJump={goto} />
+      <FxTicker />
 
       {step === 1 && (
         <StepServices selected={selected} onToggle={toggleService} onBack={() => goto(0)} onContinue={() => goto(2)} />

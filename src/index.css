@@ -7,38 +7,210 @@
     @apply scroll-smooth;
   }
   body {
-    @apply font-sans text-slate-200 antialiased;
-    background-color: #04060d;
+    @apply font-sans text-surface-900 antialiased;
+    background-color: #f8fafc;
     background-image:
-      radial-gradient(1100px 540px at 86% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
-      radial-gradient(900px 480px at -8% 0%, rgba(52, 211, 153, 0.12), transparent 55%),
-      radial-gradient(760px 520px at 50% 112%, rgba(34, 211, 238, 0.09), transparent 60%);
+      radial-gradient(800px 600px at 10% 10%, rgba(139, 92, 246, 0.12), transparent 60%),
+      radial-gradient(700px 500px at 85% 5%, rgba(6, 182, 212, 0.10), transparent 55%),
+      radial-gradient(900px 600px at 50% 95%, rgba(245, 158, 11, 0.08), transparent 60%),
+      radial-gradient(600px 500px at 70% 50%, rgba(244, 63, 94, 0.06), transparent 50%);
     background-attachment: fixed;
+    min-height: 100vh;
   }
   ::selection {
-    @apply bg-saver/30 text-white;
+    @apply bg-saver/25 text-surface-950;
   }
 }
 
+/* ── Animated floating orbs (placed via a wrapper in body) ─────────── */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+  animation: float-orb 20s ease-in-out infinite;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(139,92,246,0.25), transparent 70%);
+  top: -5%; left: -5%;
+  animation-delay: 0s;
+}
+.orb-2 {
+  width: 450px; height: 450px;
+  background: radial-gradient(circle, rgba(6,182,212,0.2), transparent 70%);
+  top: 10%; right: -8%;
+  animation-delay: -7s;
+}
+.orb-3 {
+  width: 550px; height: 550px;
+  background: radial-gradient(circle, rgba(245,158,11,0.15), transparent 70%);
+  bottom: -10%; left: 30%;
+  animation-delay: -14s;
+}
+.orb-4 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(244,63,94,0.12), transparent 70%);
+  bottom: 20%; right: 5%;
+  animation-delay: -4s;
+}
+
+@keyframes float-orb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(40px, -30px) scale(1.06); }
+  50% { transform: translate(-25px, 20px) scale(0.94); }
+  75% { transform: translate(15px, -10px) scale(1.03); }
+}
+
+/* ── FX ticker marquee ─────────────────────────────────────────────── */
+@keyframes fx-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.fx-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: fx-ticker 32s linear infinite;
+}
+.fx-marquee:hover .fx-track {
+  animation-play-state: paused;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+.pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
 @layer components {
-  /* glassmorphic surface */
+  /* ── Glassmorphic surface (light theme) ──────────────────────────── */
   .glass {
-    @apply rounded-2xl border border-white/[0.08] bg-white/[0.045] shadow-card backdrop-blur-xl;
+    @apply rounded-2xl border shadow-glass-glow;
+    background: rgba(255, 255, 255, 0.55);
+    border-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 4px 24px -4px rgba(0, 0, 0, 0.06),
+      0 1px 3px rgba(0, 0, 0, 0.04);
   }
+
   .glass-hover {
-    @apply transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lift;
+    @apply transition-all duration-300;
   }
+  .glass-hover:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 20px 48px -16px rgba(0, 0, 0, 0.1),
+      0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.65);
+  }
+
+  /* ── Apple Liquid Glass effect ───────────────────────────────────── */
+  .liquid-glass {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.75),
+      rgba(255, 255, 255, 0.4)
+    );
+    backdrop-filter: blur(24px) saturate(1.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.04),
+      0 8px 32px rgba(0, 0, 0, 0.08),
+      0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Iridescent border shimmer */
+  .liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from 180deg at 50% 50%,
+      rgba(139, 92, 246, 0.35),
+      rgba(6, 182, 212, 0.3),
+      rgba(16, 185, 129, 0.3),
+      rgba(245, 158, 11, 0.25),
+      rgba(244, 63, 94, 0.3),
+      rgba(139, 92, 246, 0.35)
+    );
+    z-index: -1;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    padding: 1.5px;
+    animation: shimmer-rotate 6s linear infinite;
+  }
+
+  /* Inner spectral highlight */
+  .liquid-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.5) 0%,
+      transparent 40%,
+      transparent 60%,
+      rgba(255, 255, 255, 0.15) 100%
+    );
+    pointer-events: none;
+  }
+
+  @keyframes shimmer-rotate {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+
+  /* ── Utility classes ─────────────────────────────────────────────── */
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.22em] text-saver;
   }
+
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saver/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saver/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
   }
+
   .btn-primary {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-saver px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-glow transition-colors duration-200 hover:bg-saver-glow disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
   }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #059669, #0891b2);
+    box-shadow: 0 12px 44px -10px rgba(16, 185, 129, 0.45);
+    transform: translateY(-1px);
+  }
+
   .btn-ghost {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors duration-200 hover:border-white/20 hover:text-white;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200;
+    background: rgba(255, 255, 255, 0.5);
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #475569;
+    backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.75);
+    border-color: rgba(0, 0, 0, 0.12);
+    color: #1e293b;
   }
 }
 
@@ -52,13 +224,13 @@
   }
 }
 
-/* ── Print: report / plan only, light paper ───────────────────────── */
+/* ── Print: report / plan only ────────────────────────────────────── */
 @media print {
   body {
     background: #ffffff !important;
     color: #0f172a !important;
   }
-  .no-print {
+  .orb, .no-print {
     display: none !important;
   }
   .print-area {
@@ -78,6 +250,6 @@
     color: #0f172a !important;
   }
   .print-area .print-keep-color {
-    color: #047857 !important;
+    color: #059669 !important;
   }
 }

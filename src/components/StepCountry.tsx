@@ -16,7 +16,7 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
         <p className="eyebrow animate-fade-up">Subscription arbitrage · for NRIs</p>
 
         <h1
-          className="animate-fade-up mt-5 font-display text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-7xl"
+          className="animate-fade-up mt-5 font-display text-5xl font-bold leading-[1.05] tracking-tight text-surface-950 sm:text-7xl"
           style={{ animationDelay: "60ms" }}
         >
           Your subscriptions,
@@ -27,7 +27,7 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
         </h1>
 
         <p
-          className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-400"
+          className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-surface-600"
           style={{ animationDelay: "120ms" }}
         >
           In a few quick steps we compare what you pay for streaming, AI, cloud and
@@ -36,7 +36,7 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
         </p>
 
         <div
-          className="animate-fade-up mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-sm text-slate-300 backdrop-blur"
+          className="animate-fade-up mt-6 inline-flex items-center gap-2 rounded-full border border-surface-200 bg-white/60 px-4 py-1.5 text-sm text-surface-700 backdrop-blur"
           style={{ animationDelay: "150ms" }}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-saver" aria-hidden="true" />
@@ -46,12 +46,12 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
 
       <div className="animate-fade-up mt-14" style={{ animationDelay: "200ms" }}>
         <div className="mb-5 flex items-center justify-center gap-3 text-center">
-          <span className="h-px w-8 bg-white/10" aria-hidden="true" />
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+          <span className="h-px w-8 bg-surface-300" aria-hidden="true" />
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-surface-600">
             <Compass className="h-4 w-4 text-saver" aria-hidden="true" />
             Step 1 — where are you based?
           </p>
-          <span className="h-px w-8 bg-white/10" aria-hidden="true" />
+          <span className="h-px w-8 bg-surface-300" aria-hidden="true" />
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -64,13 +64,13 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
                 onClick={() => onSelect(code)}
                 aria-pressed={active}
                 className={`glass glass-hover focus-ring animate-fade-up flex cursor-pointer flex-col items-center gap-3 px-4 py-7 ${
-                  active ? "border-saver ring-1 ring-saver/40" : ""
+                  active ? "liquid-glass" : ""
                 }`}
                 style={{ animationDelay: `${240 + i * 70}ms` }}
               >
                 <Flag code={code} className="h-9 w-14" />
-                <span className="font-display text-lg font-semibold text-white">{c.name}</span>
-                <span className={`text-sm ${active ? "text-saver" : "text-slate-400"}`}>{c.currency} → INR</span>
+                <span className="font-display text-lg font-semibold text-surface-950">{c.name}</span>
+                <span className={`text-sm ${active ? "text-saver" : "text-surface-500"}`}>{c.currency} → INR</span>
               </button>
             );
           })}

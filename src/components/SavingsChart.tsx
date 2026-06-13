@@ -26,14 +26,14 @@ export function SavingsChart({ analyses }: SavingsChartProps) {
     }));
 
   if (data.length === 0) {
-    return <p className="py-10 text-center text-sm text-slate-500">No switchable savings in your current selection.</p>;
+    return <p className="py-10 text-center text-sm text-surface-500">No switchable savings in your current selection.</p>;
   }
 
   return (
     <div style={{ height: Math.max(220, data.length * 44) }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24, top: 4, bottom: 4 }}>
-          <CartesianGrid horizontal={false} stroke="rgba(255,255,255,0.07)" />
+          <CartesianGrid horizontal={false} stroke="rgba(0,0,0,0.06)" />
           <XAxis
             type="number"
             tick={{ fill: "#64748b", fontSize: 12 }}
@@ -45,18 +45,19 @@ export function SavingsChart({ analyses }: SavingsChartProps) {
             type="category"
             dataKey="name"
             width={130}
-            tick={{ fill: "#cbd5e1", fontSize: 12 }}
+            tick={{ fill: "#475569", fontSize: 12 }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: "rgba(255,255,255,0.04)" }}
+            cursor={{ fill: "rgba(0,0,0,0.03)" }}
             contentStyle={{
-              background: "#0d1322",
-              border: "1px solid rgba(255,255,255,0.1)",
+              background: "rgba(255,255,255,0.85)",
+              border: "1px solid rgba(0,0,0,0.08)",
               borderRadius: 12,
-              color: "#f8fafc",
+              color: "#1e293b",
               fontSize: 13,
+              backdropFilter: "blur(12px)",
             }}
             formatter={(value) => [formatINR(Number(value)), "Savings"]}
           />

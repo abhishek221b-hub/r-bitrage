@@ -5,19 +5,21 @@ export interface Country {
   name: string;
   currency: string;
   symbol: string;
-  /** 1 unit of this currency in INR (indicative mid-market, June 2026) */
+  /** 1 unit of this currency in INR (indicative mid-market, 13 June 2026) */
   fxToINR: number;
+  /** indicative day-on-day % move, for the ticker (negative = INR strengthened) */
+  fxChangePct: number;
   locale: string;
 }
 
-export const FX_LAST_UPDATED = "June 2026";
+export const FX_LAST_UPDATED = "13 Jun 2026";
 
 export const COUNTRIES: Record<CountryCode, Country> = {
-  IN: { code: "IN", name: "India", currency: "INR", symbol: "₹", fxToINR: 1, locale: "en-IN" },
-  US: { code: "US", name: "United States", currency: "USD", symbol: "$", fxToINR: 85.5, locale: "en-US" },
-  UK: { code: "UK", name: "United Kingdom", currency: "GBP", symbol: "£", fxToINR: 108.5, locale: "en-GB" },
-  DE: { code: "DE", name: "Germany", currency: "EUR", symbol: "€", fxToINR: 92.5, locale: "de-DE" },
-  CA: { code: "CA", name: "Canada", currency: "CAD", symbol: "C$", fxToINR: 62.5, locale: "en-CA" },
+  IN: { code: "IN", name: "India", currency: "INR", symbol: "₹", fxToINR: 1, fxChangePct: 0, locale: "en-IN" },
+  US: { code: "US", name: "United States", currency: "USD", symbol: "$", fxToINR: 95.47, fxChangePct: 0.18, locale: "en-US" },
+  UK: { code: "UK", name: "United Kingdom", currency: "GBP", symbol: "£", fxToINR: 127.66, fxChangePct: -0.12, locale: "en-GB" },
+  DE: { code: "DE", name: "Germany", currency: "EUR", symbol: "€", fxToINR: 110.13, fxChangePct: 0.27, locale: "de-DE" },
+  CA: { code: "CA", name: "Canada", currency: "CAD", symbol: "C$", fxToINR: 68.41, fxChangePct: -0.05, locale: "en-CA" },
 };
 
 export const RESIDENCE_COUNTRIES: CountryCode[] = ["US", "UK", "DE", "CA"];
