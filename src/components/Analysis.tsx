@@ -4,6 +4,7 @@ import { PRICES_LAST_VERIFIED } from "@/data/services";
 import { formatINR, inrToLocal, summarizePortfolio, type Billing, type ServiceAnalysis } from "@/lib/calc";
 import { ServiceCard } from "./ServiceCard";
 import { SiteFooter } from "./SiteFooter";
+import { StackAnalyzer } from "./StackAnalyzer";
 
 interface AnalysisProps {
   analyses: ServiceAnalysis[];
@@ -140,6 +141,9 @@ export function Analysis({
           </button>
         </div>
       )}
+
+      {/* AI overlap analyzer */}
+      <StackAnalyzer analyses={analyses} residence={residence} billing={billing} />
 
       {/* service grid */}
       <main className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
