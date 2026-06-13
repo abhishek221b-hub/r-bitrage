@@ -11,11 +11,11 @@ export function PlanPicker({ plans, value, onChange }: PlanPickerProps) {
   if (plans.length <= 1) {
     const only = plans[0];
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-taupe">
-        <span className="rounded-md border border-line bg-cream-300/60 px-2 py-0.5 font-medium text-taupe-dark">
+      <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+        <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-medium text-slate-300">
           {only.label}
         </span>
-        {only.blurb && <span className="text-taupe-light">{only.blurb}</span>}
+        {only.blurb && <span className="text-slate-500">{only.blurb}</span>}
       </span>
     );
   }
@@ -32,8 +32,8 @@ export function PlanPicker({ plans, value, onChange }: PlanPickerProps) {
             title={p.blurb}
             className={`focus-ring cursor-pointer rounded-md border px-2 py-0.5 text-xs font-medium transition-colors duration-200 ${
               active
-                ? "border-gold/50 bg-gold/15 text-gold-dark"
-                : "border-line bg-cream-100 text-taupe hover:border-gold/30 hover:text-ink"
+                ? "border-saver/50 bg-saver/15 text-saver-glow"
+                : "border-white/10 bg-white/[0.04] text-slate-400 hover:border-white/20 hover:text-slate-200"
             }`}
           >
             {p.label}

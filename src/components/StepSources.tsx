@@ -37,16 +37,16 @@ export function StepSources({
     <div className="mx-auto w-full max-w-3xl px-5 pb-28 pt-10">
       <div className="animate-fade-up text-center">
         <p className="eyebrow">Step 3 — billing source</p>
-        <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+        <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
           Set your tier &amp; where you pay.
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-taupe">
+        <p className="mx-auto mt-4 max-w-xl text-slate-400">
           Pick the plan tier you're on and the country you currently pay from. Everything
           defaults to {COUNTRIES[residence].name} — adjust anything you already pay from
           elsewhere (or from India).
         </p>
         <button onClick={onResetAll} className="btn-ghost mt-5 px-3 py-1.5 text-sm">
-          <RotateCcw className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+          <RotateCcw className="h-3.5 w-3.5 text-saver" aria-hidden="true" />
           Reset all to {COUNTRIES[residence].name}
         </button>
       </div>
@@ -57,24 +57,20 @@ export function StepSources({
           return (
             <li
               key={s.id}
-              className="card animate-fade-up flex flex-col gap-3 p-4"
+              className="glass animate-fade-up flex flex-col gap-3 p-4"
               style={{ animationDelay: `${Math.min(i, 14) * 30}ms` }}
             >
               <div className="flex items-center gap-3">
                 <BrandIcon slug={s.iconSlug} monogram={s.monogram} color={s.brandColor} size={42} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-base font-semibold text-ink">{s.name}</p>
-                  <p className="truncate text-xs text-taupe">{CATEGORY_META[s.category].label}</p>
+                  <p className="truncate font-display text-base font-semibold text-white">{s.name}</p>
+                  <p className="truncate text-xs text-slate-500">{CATEGORY_META[s.category].label}</p>
                 </div>
-                <CountryPicker
-                  value={sources[s.id] ?? residence}
-                  onChange={(code) => onChangeSource(s.id, code)}
-                  size="sm"
-                />
+                <CountryPicker value={sources[s.id] ?? residence} onChange={(code) => onChangeSource(s.id, code)} size="sm" />
               </div>
               {s.plans.length > 1 && (
-                <div className="flex items-center gap-2 border-t border-line-soft pt-3">
-                  <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-taupe-light">Tier</span>
+                <div className="flex items-center gap-2 border-t border-white/[0.06] pt-3">
+                  <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-slate-600">Tier</span>
                   <PlanPicker plans={s.plans} value={planId} onChange={(p) => onChangePlan(s.id, p)} />
                 </div>
               )}
@@ -84,7 +80,7 @@ export function StepSources({
       </ul>
 
       {/* sticky footer */}
-      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream-100/90 backdrop-blur-xl">
+      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-900/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3 sm:px-6">
           <button onClick={onBack} className="btn-ghost">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

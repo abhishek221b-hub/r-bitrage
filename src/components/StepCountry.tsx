@@ -16,40 +16,42 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
         <p className="eyebrow animate-fade-up">Subscription arbitrage · for NRIs</p>
 
         <h1
-          className="animate-fade-up mt-5 font-display text-5xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-7xl"
+          className="animate-fade-up mt-5 font-display text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-7xl"
           style={{ animationDelay: "60ms" }}
         >
           Your subscriptions,
           <br />
-          <span className="italic text-gold">at Indian prices.</span>
+          <span className="bg-gradient-to-r from-saver via-accent-cyan to-accent-violet bg-clip-text text-transparent">
+            at Indian prices.
+          </span>
         </h1>
 
         <p
-          className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-taupe"
+          className="animate-fade-up mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-400"
           style={{ animationDelay: "120ms" }}
         >
-          A concierge for the NRI. In a few refined steps we compare what you pay
-          for streaming, AI, cloud and productivity subscriptions against Indian
-          pricing — then hand you a plan to capture the savings, properly.
+          In a few quick steps we compare what you pay for streaming, AI, cloud and
+          productivity subscriptions against Indian pricing — then hand you a plan to
+          capture the savings, properly.
         </p>
 
         <div
-          className="animate-fade-up mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-ivory px-4 py-1.5 text-sm text-taupe shadow-card"
+          className="animate-fade-up mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-sm text-slate-300 backdrop-blur"
           style={{ animationDelay: "150ms" }}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-saver" aria-hidden="true" />
           {SERVICES.length} services · 5 countries · prices verified {PRICES_LAST_VERIFIED}
         </div>
       </div>
 
       <div className="animate-fade-up mt-14" style={{ animationDelay: "200ms" }}>
         <div className="mb-5 flex items-center justify-center gap-3 text-center">
-          <span className="h-px w-8 bg-line" aria-hidden="true" />
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-taupe">
-            <Compass className="h-4 w-4 text-gold" aria-hidden="true" />
+          <span className="h-px w-8 bg-white/10" aria-hidden="true" />
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+            <Compass className="h-4 w-4 text-saver" aria-hidden="true" />
             Step 1 — where are you based?
           </p>
-          <span className="h-px w-8 bg-line" aria-hidden="true" />
+          <span className="h-px w-8 bg-white/10" aria-hidden="true" />
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -61,16 +63,14 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
                 key={code}
                 onClick={() => onSelect(code)}
                 aria-pressed={active}
-                className={`card card-hover focus-ring animate-fade-up flex cursor-pointer flex-col items-center gap-3 px-4 py-7 ${
-                  active ? "border-gold ring-1 ring-gold/40" : ""
+                className={`glass glass-hover focus-ring animate-fade-up flex cursor-pointer flex-col items-center gap-3 px-4 py-7 ${
+                  active ? "border-saver ring-1 ring-saver/40" : ""
                 }`}
                 style={{ animationDelay: `${240 + i * 70}ms` }}
               >
                 <Flag code={code} className="h-9 w-14" />
-                <span className="font-display text-lg font-semibold text-ink">{c.name}</span>
-                <span className={`text-sm ${active ? "text-gold-dark" : "text-taupe"}`}>
-                  {c.currency} → INR
-                </span>
+                <span className="font-display text-lg font-semibold text-white">{c.name}</span>
+                <span className={`text-sm ${active ? "text-saver" : "text-slate-400"}`}>{c.currency} → INR</span>
               </button>
             );
           })}

@@ -1,13 +1,7 @@
 import { ArrowRight, BadgeCheck, FileText, Gem, Pencil, ShieldAlert, Wallet } from "lucide-react";
 import { COUNTRIES, FX_LAST_UPDATED, type CountryCode } from "@/data/countries";
 import { PRICES_LAST_VERIFIED } from "@/data/services";
-import {
-  formatINR,
-  inrToLocal,
-  summarizePortfolio,
-  type Billing,
-  type ServiceAnalysis,
-} from "@/lib/calc";
+import { formatINR, inrToLocal, summarizePortfolio, type Billing, type ServiceAnalysis } from "@/lib/calc";
 import { ServiceCard } from "./ServiceCard";
 
 interface AnalysisProps {
@@ -43,23 +37,21 @@ export function Analysis({
       <section className="mt-9 flex flex-wrap items-end gap-4">
         <div className="animate-fade-up">
           <p className="eyebrow">Step 4 — your savings</p>
-          <h2 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            A clearer picture.
-          </h2>
-          <p className="mt-2 text-taupe">
+          <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">A clearer picture.</h2>
+          <p className="mt-2 text-slate-400">
             {summary.usedCount} services · based in {COUNTRIES[residence].name} · adjust any tier or
             billing source below to re-run instantly.
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-xl border border-line bg-cream-300/60 p-1" role="group" aria-label="Billing period">
+          <div className="flex items-center rounded-xl border border-white/10 bg-ink-900/70 p-1" role="group" aria-label="Billing period">
             {(["monthly", "annual"] as Billing[]).map((b) => (
               <button
                 key={b}
                 onClick={() => onBilling(b)}
                 aria-pressed={billing === b}
                 className={`focus-ring cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium capitalize transition-colors duration-200 ${
-                  billing === b ? "bg-ivory text-gold-dark shadow-sm" : "text-taupe hover:text-ink"
+                  billing === b ? "bg-saver/20 text-saver-glow" : "text-slate-500 hover:text-slate-300"
                 }`}
               >
                 {b}
@@ -79,55 +71,55 @@ export function Analysis({
 
       {/* bento stats */}
       <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Savings summary">
-        <div className="card animate-fade-up p-5">
-          <div className="mb-3 flex items-center gap-2 text-sm text-taupe">
-            <Wallet className="h-4 w-4 text-navy" aria-hidden="true" /> Current spend
+        <div className="glass animate-fade-up p-5">
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-400">
+            <Wallet className="h-4 w-4 text-accent-cyan" aria-hidden="true" /> Current spend
           </div>
-          <p className="font-display text-3xl font-semibold text-ink">
+          <p className="font-display text-3xl font-bold text-white">
             {formatINR(summary.localTotalINR)}
-            <span className="text-sm font-normal text-taupe-light">/{period}</span>
+            <span className="text-sm font-normal text-slate-500">/{period}</span>
           </p>
-          <p className="mt-1 text-sm text-taupe-light">
+          <p className="mt-1 text-sm text-slate-500">
             {inrToLocal(summary.localTotalINR, residence)} in {COUNTRIES[residence].currency}
           </p>
         </div>
 
-        <div className="card animate-fade-up relative overflow-hidden border-gold/40 bg-gradient-to-br from-ivory to-gold/5 p-5" style={{ animationDelay: "60ms" }}>
-          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gold/20 blur-2xl" aria-hidden="true" />
-          <div className="mb-3 flex items-center gap-2 text-sm text-gold-dark">
+        <div className="glass animate-fade-up relative overflow-hidden border-saver/25 p-5" style={{ animationDelay: "60ms" }}>
+          <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-saver/15 blur-2xl" aria-hidden="true" />
+          <div className="mb-3 flex items-center gap-2 text-sm text-saver">
             <Gem className="h-4 w-4" aria-hidden="true" /> Potential savings
           </div>
-          <p className="font-display text-3xl font-semibold text-sage">
+          <p className="font-display text-3xl font-bold text-saver-glow">
             {formatINR(summary.totalSavingsINR)}
-            <span className="text-sm font-normal text-sage/60">/{period}</span>
+            <span className="text-sm font-normal text-saver/60">/{period}</span>
           </p>
-          <p className="mt-1 text-sm text-taupe">
+          <p className="mt-1 text-sm text-slate-500">
             {inrToLocal(summary.totalSavingsINR, residence)} · −{Math.round(summary.savingsPct)}% of spend
           </p>
         </div>
 
-        <div className="card animate-fade-up p-5" style={{ animationDelay: "120ms" }}>
-          <div className="mb-3 flex items-center gap-2 text-sm text-taupe">
-            <BadgeCheck className="h-4 w-4 text-sage" aria-hidden="true" /> Worth switching
+        <div className="glass animate-fade-up p-5" style={{ animationDelay: "120ms" }}>
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-400">
+            <BadgeCheck className="h-4 w-4 text-saver" aria-hidden="true" /> Worth switching
           </div>
-          <p className="font-display text-3xl font-semibold text-ink">
+          <p className="font-display text-3xl font-bold text-white">
             {summary.switchable.length}
-            <span className="text-sm font-normal text-taupe-light"> of {summary.usedCount}</span>
+            <span className="text-sm font-normal text-slate-500"> of {summary.usedCount}</span>
           </p>
-          <p className="mt-1 truncate text-sm text-taupe-light">
+          <p className="mt-1 truncate text-sm text-slate-500">
             {summary.switchable.length > 0 ? summary.switchable.map((a) => a.service.name).join(", ") : "Nothing to switch"}
           </p>
         </div>
 
-        <div className="card animate-fade-up p-5" style={{ animationDelay: "180ms" }}>
-          <div className="mb-3 flex items-center gap-2 text-sm text-taupe">
-            <ShieldAlert className="h-4 w-4 text-clay" aria-hidden="true" /> Keep as-is
+        <div className="glass animate-fade-up p-5" style={{ animationDelay: "180ms" }}>
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-400">
+            <ShieldAlert className="h-4 w-4 text-accent-rose" aria-hidden="true" /> Keep as-is
           </div>
-          <p className="font-display text-3xl font-semibold text-ink">
+          <p className="font-display text-3xl font-bold text-white">
             {summary.blocked.length + summary.parity.length}
-            <span className="text-sm font-normal text-taupe-light"> services</span>
+            <span className="text-sm font-normal text-slate-500"> services</span>
           </p>
-          <p className="mt-1 text-sm text-taupe-light">
+          <p className="mt-1 text-sm text-slate-500">
             {summary.blocked.length} geo-blocked · {summary.parity.length} no gain
           </p>
         </div>
@@ -135,10 +127,10 @@ export function Analysis({
 
       {/* CTA to action plan */}
       {summary.switchable.length > 0 && (
-        <div className="card animate-fade-up mt-4 flex flex-col items-start justify-between gap-3 border-gold/40 p-5 sm:flex-row sm:items-center">
+        <div className="glass animate-fade-up mt-4 flex flex-col items-start justify-between gap-3 border-saver/25 p-5 sm:flex-row sm:items-center">
           <div>
-            <p className="font-display text-lg font-semibold text-ink">Ready to capture it?</p>
-            <p className="text-sm text-taupe">
+            <p className="font-display text-lg font-semibold text-white">Ready to capture it?</p>
+            <p className="text-sm text-slate-400">
               Get a step-by-step plan to move {summary.switchable.length} subscription
               {summary.switchable.length > 1 ? "s" : ""} to Indian billing — the right way.
             </p>
@@ -164,7 +156,7 @@ export function Analysis({
         ))}
       </main>
 
-      <footer className="mt-12 border-t border-line pt-6 text-center text-xs leading-relaxed text-taupe-light">
+      <footer className="mt-12 border-t border-white/[0.06] pt-6 text-center text-xs leading-relaxed text-slate-600">
         Indicative list prices verified {PRICES_LAST_VERIFIED} · FX snapshot {FX_LAST_UPDATED} ($1 ≈ ₹
         {COUNTRIES.US.fxToINR}, £1 ≈ ₹{COUNTRIES.UK.fxToINR}, €1 ≈ ₹{COUNTRIES.DE.fxToINR}, C$1 ≈ ₹
         {COUNTRIES.CA.fxToINR}) · * estimated from the other billing period · Always re-verify

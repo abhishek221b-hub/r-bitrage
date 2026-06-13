@@ -9,11 +9,11 @@ import { Flag } from "./Flag";
 import { PlanPicker } from "./PlanPicker";
 
 const TONE_CLASSES: Record<string, string> = {
-  sage: "border-sage/30 bg-sage/10 text-sage",
-  gold: "border-gold/40 bg-gold/12 text-gold-dark",
-  amber: "border-amber-300/50 bg-amber-50 text-amber-700",
-  taupe: "border-line bg-cream-300/60 text-taupe-dark",
-  clay: "border-clay/30 bg-clay/10 text-clay",
+  sage: "border-saver/30 bg-saver/10 text-saver-glow",
+  gold: "border-accent-amber/40 bg-accent-amber/10 text-accent-amber",
+  amber: "border-accent-amber/40 bg-accent-amber/10 text-accent-amber",
+  taupe: "border-white/10 bg-white/[0.05] text-slate-300",
+  clay: "border-accent-rose/30 bg-accent-rose/10 text-accent-rose",
 };
 
 const HURDLE_LABEL: Record<string, string> = {
@@ -40,14 +40,14 @@ export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, i
 
   return (
     <article
-      className="card card-hover animate-fade-up relative flex flex-col overflow-hidden"
+      className="glass glass-hover animate-fade-up relative flex flex-col overflow-hidden"
       style={{ animationDelay: `${Math.min(index, 11) * 40}ms` }}
     >
       <div className="flex items-start gap-3 p-5 pb-4">
         <BrandIcon slug={service.iconSlug} monogram={service.monogram} color={service.brandColor} size={46} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-display text-lg font-semibold leading-tight text-ink">{service.name}</h3>
-          <p className="truncate text-xs text-taupe">{CATEGORY_META[service.category].label}</p>
+          <h3 className="truncate font-display text-lg font-semibold leading-tight text-white">{service.name}</h3>
+          <p className="truncate text-xs text-slate-500">{CATEGORY_META[service.category].label}</p>
         </div>
         <span className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-xs font-medium ${TONE_CLASSES[verdict.tone]}`}>
           {verdict.short}
@@ -60,29 +60,29 @@ export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, i
       </div>
 
       {/* price comparison */}
-      <div className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-line bg-cream-300/40 p-3">
+      <div className="mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-white/[0.06] bg-ink-900/60 p-3">
         <div className="min-w-0">
           <div className="mb-1 flex items-center gap-1.5">
             <Flag code={fromCountry} className="h-3.5 w-5" />
-            <span className="text-[11px] uppercase tracking-wide text-taupe">{COUNTRIES[fromCountry].code}</span>
+            <span className="text-[11px] uppercase tracking-wide text-slate-500">{COUNTRIES[fromCountry].code}</span>
           </div>
-          <p className="truncate font-display text-lg font-semibold text-ink">
+          <p className="truncate font-display text-lg font-semibold text-white">
             {analysis.localPrice != null ? formatMoney(analysis.localPrice, analysis.localCurrency) : "—"}
-            <span className="text-xs font-normal text-taupe-light">{period}{analysis.localEstimated ? "*" : ""}</span>
+            <span className="text-xs font-normal text-slate-500">{period}{analysis.localEstimated ? "*" : ""}</span>
           </p>
-          <p className="text-xs text-taupe-light">{analysis.localPrice != null ? formatINR(analysis.localINR) : ""}</p>
+          <p className="text-xs text-slate-500">{analysis.localPrice != null ? formatINR(analysis.localINR) : ""}</p>
         </div>
-        <ArrowRight className="h-4 w-4 text-taupe-light" aria-hidden="true" />
+        <ArrowRight className="h-4 w-4 text-slate-600" aria-hidden="true" />
         <div className="min-w-0 text-right">
           <div className="mb-1 flex items-center justify-end gap-1.5">
-            <span className="text-[11px] uppercase tracking-wide text-taupe">IN</span>
+            <span className="text-[11px] uppercase tracking-wide text-slate-500">IN</span>
             <Flag code="IN" className="h-3.5 w-5" />
           </div>
-          <p className="truncate font-display text-lg font-semibold text-ink">
+          <p className="truncate font-display text-lg font-semibold text-white">
             {analysis.indiaPrice != null ? formatMoney(analysis.indiaPrice, analysis.indiaCurrency) : "—"}
-            <span className="text-xs font-normal text-taupe-light">{period}{analysis.indiaEstimated ? "*" : ""}</span>
+            <span className="text-xs font-normal text-slate-500">{period}{analysis.indiaEstimated ? "*" : ""}</span>
           </p>
-          <p className={`text-xs font-medium ${positive ? "text-sage" : "text-taupe-light"}`}>
+          <p className={`text-xs font-medium ${positive ? "text-saver" : "text-slate-500"}`}>
             {analysis.savingsINR > 0
               ? `save ${formatINR(analysis.savingsINR)} (${Math.round(analysis.savingsPct)}%)`
               : analysis.savingsINR < -1
@@ -97,7 +97,7 @@ export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, i
         <button
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-taupe transition-colors duration-200 hover:text-ink"
+          className="focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-400 transition-colors duration-200 hover:text-white"
         >
           {HURDLE_LABEL[service.hurdle]}
           <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -105,22 +105,22 @@ export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, i
       </div>
 
       {open && (
-        <div className="animate-fade-in border-t border-line bg-cream-300/40 p-5 text-sm leading-relaxed text-taupe-dark">
+        <div className="animate-fade-in border-t border-white/[0.06] bg-ink-900/50 p-5 text-sm leading-relaxed text-slate-400">
           <p className="flex items-start gap-2">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" aria-hidden="true" />
             <span>{service.hurdleNotes}</span>
           </p>
           {service.howTo && (
-            <ol className="mt-3 space-y-1.5 border-l border-line pl-4">
+            <ol className="mt-3 space-y-1.5 border-l border-white/10 pl-4">
               {service.howTo.map((step, i) => (
                 <li key={i}>
-                  <span className="mr-1.5 font-display text-xs font-semibold text-gold">{i + 1}.</span>
+                  <span className="mr-1.5 font-display text-xs font-semibold text-saver">{i + 1}.</span>
                   {step}
                 </li>
               ))}
             </ol>
           )}
-          {service.note && <p className="mt-3 text-xs text-taupe-light">{service.note}</p>}
+          {service.note && <p className="mt-3 text-xs text-slate-500">{service.note}</p>}
         </div>
       )}
     </article>

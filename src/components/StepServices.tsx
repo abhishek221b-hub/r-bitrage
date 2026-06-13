@@ -27,18 +27,18 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
   const chip = (on: boolean) =>
     `focus-ring cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${
       on
-        ? "border-gold/50 bg-gold/15 text-gold-dark"
-        : "border-line bg-ivory text-taupe hover:border-gold/30 hover:text-ink"
+        ? "border-saver/50 bg-saver/15 text-saver-glow"
+        : "border-white/10 bg-white/[0.04] text-slate-400 hover:border-white/20 hover:text-slate-200"
     }`;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 pb-28 pt-10">
       <div className="animate-fade-up text-center">
         <p className="eyebrow">Step 2 — your services</p>
-        <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+        <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
           Which subscriptions do you keep?
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-taupe">
+        <p className="mx-auto mt-4 max-w-xl text-slate-400">
           Choose everything you currently pay for. We've pre-selected a few common ones —
           add or remove to match your stack.
         </p>
@@ -55,7 +55,7 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
           </button>
         ))}
         <div className="relative ml-auto w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe-light" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
           <label htmlFor="service-search" className="sr-only">
             Search services
           </label>
@@ -65,7 +65,7 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search services…"
-            className="focus-ring w-full rounded-xl border border-line bg-ivory py-2 pl-9 pr-3 text-sm text-ink shadow-card placeholder:text-taupe-light"
+            className="focus-ring w-full rounded-xl border border-white/10 bg-ink-900/70 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-600"
           />
         </div>
       </div>
@@ -79,22 +79,22 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
               key={s.id}
               onClick={() => onToggle(s.id)}
               aria-pressed={on}
-              className={`card card-hover focus-ring animate-fade-up flex cursor-pointer items-center gap-3 p-4 text-left ${
-                on ? "border-gold ring-1 ring-gold/40" : ""
+              className={`glass glass-hover focus-ring animate-fade-up flex cursor-pointer items-center gap-3 p-4 text-left ${
+                on ? "border-saver ring-1 ring-saver/40" : ""
               }`}
               style={{ animationDelay: `${Math.min(i, 14) * 30}ms` }}
             >
               <BrandIcon slug={s.iconSlug} monogram={s.monogram} color={s.brandColor} size={42} />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-base font-semibold text-ink">{s.name}</p>
-                <p className="truncate text-xs text-taupe">
+                <p className="truncate font-display text-base font-semibold text-white">{s.name}</p>
+                <p className="truncate text-xs text-slate-500">
                   {CATEGORY_META[s.category].label}
                   {s.plans.length > 1 ? ` · ${s.plans.length} tiers` : ""}
                 </p>
               </div>
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 ${
-                  on ? "border-gold bg-gold text-cream-100" : "border-line bg-ivory text-transparent"
+                  on ? "border-saver bg-saver text-ink-950" : "border-white/15 bg-white/[0.04] text-transparent"
                 }`}
                 aria-hidden="true"
               >
@@ -104,19 +104,19 @@ export function StepServices({ selected, onToggle, onBack, onContinue }: StepSer
           );
         })}
         {visible.length === 0 && (
-          <p className="col-span-full py-12 text-center text-taupe">No services match “{query}”.</p>
+          <p className="col-span-full py-12 text-center text-slate-500">No services match “{query}”.</p>
         )}
       </div>
 
       {/* sticky footer */}
-      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream-100/90 backdrop-blur-xl">
+      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink-900/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-6">
           <button onClick={onBack} className="btn-ghost">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back
           </button>
-          <p className="text-sm text-taupe">
-            <span className="font-display text-base font-semibold text-ink">{selected.length}</span> selected
+          <p className="text-sm text-slate-400">
+            <span className="font-display text-base font-semibold text-white">{selected.length}</span> selected
           </p>
           <button onClick={onContinue} disabled={selected.length === 0} className="btn-primary">
             Continue

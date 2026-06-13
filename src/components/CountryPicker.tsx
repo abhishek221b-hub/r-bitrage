@@ -20,7 +20,7 @@ export function CountryPicker({
   const pad = size === "sm" ? "px-2 py-1 text-xs" : "px-2.5 py-1.5 text-sm";
   return (
     <div
-      className="flex flex-wrap items-center gap-0.5 rounded-xl border border-line bg-cream-300/60 p-1"
+      className="flex flex-wrap items-center gap-0.5 rounded-xl border border-white/10 bg-ink-900/70 p-1"
       role="group"
       aria-label={label}
     >
@@ -35,9 +35,9 @@ export function CountryPicker({
             className={`focus-ring flex cursor-pointer items-center gap-1.5 rounded-lg font-medium transition-colors duration-200 ${pad} ${
               active
                 ? code === "IN"
-                  ? "bg-ivory text-gold-dark shadow-sm"
-                  : "bg-ivory text-ink shadow-sm"
-                : "text-taupe hover:text-ink"
+                  ? "bg-saver/20 text-saver-glow"
+                  : "bg-white/10 text-white"
+                : "text-slate-500 hover:text-slate-300"
             }`}
           >
             <Flag code={code} className={size === "sm" ? "h-3 w-5" : "h-3.5 w-5"} />

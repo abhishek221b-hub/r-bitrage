@@ -7,37 +7,38 @@
     @apply scroll-smooth;
   }
   body {
-    @apply font-sans text-taupe antialiased;
-    background-color: #f4eee1;
+    @apply font-sans text-slate-200 antialiased;
+    background-color: #04060d;
     background-image:
-      radial-gradient(1200px 600px at 88% -8%, rgba(176, 141, 79, 0.12), transparent 60%),
-      radial-gradient(900px 520px at -8% 4%, rgba(22, 36, 63, 0.06), transparent 55%);
+      radial-gradient(1100px 540px at 86% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
+      radial-gradient(900px 480px at -8% 0%, rgba(52, 211, 153, 0.12), transparent 55%),
+      radial-gradient(760px 520px at 50% 112%, rgba(34, 211, 238, 0.09), transparent 60%);
     background-attachment: fixed;
   }
   ::selection {
-    @apply bg-gold/25 text-ink;
+    @apply bg-saver/30 text-white;
   }
 }
 
 @layer components {
-  /* luxury card surface */
-  .card {
-    @apply rounded-2xl border border-line bg-ivory shadow-card;
+  /* glassmorphic surface */
+  .glass {
+    @apply rounded-2xl border border-white/[0.08] bg-white/[0.045] shadow-card backdrop-blur-xl;
   }
-  .card-hover {
-    @apply transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lift;
+  .glass-hover {
+    @apply transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lift;
   }
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.22em] text-gold;
+    @apply text-xs font-semibold uppercase tracking-[0.22em] text-saver;
   }
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saver/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
   }
   .btn-primary {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-cream-100 shadow-card transition-colors duration-200 hover:bg-navy-light disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-saver px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-glow transition-colors duration-200 hover:bg-saver-glow disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-ghost {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-ivory px-4 py-2.5 text-sm font-medium text-taupe-dark transition-colors duration-200 hover:border-gold/40 hover:text-ink;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors duration-200 hover:border-white/20 hover:text-white;
   }
 }
 
@@ -55,7 +56,7 @@
 @media print {
   body {
     background: #ffffff !important;
-    color: #2b2722 !important;
+    color: #0f172a !important;
   }
   .no-print {
     display: none !important;
@@ -66,9 +67,17 @@
     overflow: visible !important;
     background: #ffffff !important;
   }
-  .print-area .card {
-    border: 1px solid #e6dbc6 !important;
+  .print-area .glass {
+    border: 1px solid #e2e8f0 !important;
     background: #ffffff !important;
     box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .print-area,
+  .print-area * {
+    color: #0f172a !important;
+  }
+  .print-area .print-keep-color {
+    color: #047857 !important;
   }
 }
