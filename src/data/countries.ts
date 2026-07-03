@@ -27,17 +27,32 @@ export const RESIDENCE_COUNTRIES: CountryCode[] = ["US", "UK", "DE", "CA"];
 /** Countries a subscription can currently be billed from (includes India). */
 export const SOURCE_COUNTRIES: CountryCode[] = ["IN", "US", "UK", "DE", "CA"];
 
-const CURRENCY_TO_INR: Record<string, number> = {
-  INR: 1,
-  USD: COUNTRIES.US.fxToINR,
-  GBP: COUNTRIES.UK.fxToINR,
-  EUR: COUNTRIES.DE.fxToINR,
-  CAD: COUNTRIES.CA.fxToINR,
-};
-
+// Reads COUNTRIES at call-time so live rate patches are picked up immediately.
 export function toINR(amount: number, currency: string): number {
-  return amount * (CURRENCY_TO_INR[currency] ?? 1);
+  const map: Record<string, number> = {
+    INR: 1,
+    USD: COUNTRIES.US.fxToINR,
+    GBP: COUNTRIES.UK.fxToINR,
+    EUR: COUNTRIES.DE.fxToINR,
+    CAD: COUNTRIES.CA.fxToINR,
+  };
+  return amount * (map[currency] ?? 1);
 }
+
+/** Patch live rates into COUNTRIES in-place. Called once on app load. */
+export function patchFxRates(rates: {
+  USD: number; GBP: number; EUR: number; CAD: number;
+  date: string;
+}) {
+  COUNTRIES.US.fxToINR = rates.USD;
+  COUNTRIES.UK.fxToINR = rates.GBP;
+  COUNTRIES.DE.fxToINR = rates.EUR;
+  COUNTRIES.CA.fxToINR = rates.CAD;
+  FX_LAST_UPDATED_MUT.value = rates.date;
+}
+
+/** Mutable wrapper so FxTicker can read the live date. */
+export const FX_LAST_UPDATED_MUT = { value: FX_LAST_UPDATED };
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
   INR: "₹",

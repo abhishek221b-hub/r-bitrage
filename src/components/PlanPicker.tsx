@@ -20,7 +20,7 @@ export function PlanPicker({ plans, value, onChange }: PlanPickerProps) {
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Plan tier">
+    <div className="flex flex-nowrap items-center gap-1 overflow-x-auto" role="group" aria-label="Plan tier">
       {plans.map((p) => {
         const active = p.id === value;
         return (

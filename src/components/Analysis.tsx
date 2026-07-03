@@ -1,7 +1,10 @@
-import { ArrowRight, BadgeCheck, FileText, Gem, Pencil, ShieldAlert, Wallet } from "lucide-react";
+import { ArrowRight, BadgeCheck, FileText, Gem, Layers, Pencil, ShieldAlert, Wallet, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
 import { COUNTRIES, FX_LAST_UPDATED, type CountryCode } from "@/data/countries";
 import { PRICES_LAST_VERIFIED } from "@/data/services";
 import { formatINR, inrToLocal, summarizePortfolio, type Billing, type ServiceAnalysis } from "@/lib/calc";
+import { summarizeStack } from "@/lib/summary";
+import { ResidencyCheck } from "./ResidencyCheck";
 import { ServiceCard } from "./ServiceCard";
 import { SiteFooter } from "./SiteFooter";
 import { StackAnalyzer } from "./StackAnalyzer";
@@ -29,9 +32,75 @@ export function Analysis({
   onReport,
   onPlan,
 }: AnalysisProps) {
+  const [showOverlapModal, setShowOverlapModal] = useState(false);
+  const [aiFrame, setAiFrame] = useState<string | null>(null);
+  const [aiFrameLoading, setAiFrameLoading] = useState(false);
+  const aiFrameFetched = useRef(false);
+
   const summary = summarizePortfolio(analyses);
+  const { redundantINR, overlaps, bundles } = useMemo(
+    () => summarizeStack(analyses, residence, billing),
+    [analyses, residence, billing]
+  );
   const period = billing === "monthly" ? "mo" : "yr";
-  const sorted = [...analyses].sort((a, b) => b.savingsINR - a.savingsINR);
+
+  function openOverlapModal() {
+    setShowOverlapModal(true);
+    if (aiFrameFetched.current) return;
+    aiFrameFetched.current = true;
+    setAiFrameLoading(true);
+    setAiFrame(null);
+
+    fetch("/api/ai-advice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        residence: COUNTRIES[residence].name,
+        wasteLocalFormatted: inrToLocal(redundantINR, residence),
+        overlaps: overlaps.map((o) => ({
+          title: o.title,
+          verdict: o.verdict,
+          saveFormatted: o.group.redundantINR > 0 ? inrToLocal(o.group.redundantINR, residence) : "",
+        })),
+        bundles: bundles.map((b) => ({
+          title: b.title,
+          saveFormatted: b.savingsINR > 0 ? inrToLocal(b.savingsINR, residence) : "",
+        })),
+      }),
+    })
+      .then(async (resp) => {
+        if (!resp.ok || !resp.body) { setAiFrameLoading(false); return; }
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        let text = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const d = JSON.parse(line.slice(6));
+              if (d?.delta?.text) { text += d.delta.text; setAiFrame(text); }
+            } catch { /* ignore */ }
+          }
+        }
+        setAiFrameLoading(false);
+      })
+      .catch(() => setAiFrameLoading(false));
+  }
+
+  // Stable sort order — computed once per change in selected service set, not on tier/source switches.
+  // Prevents cards from jumping position when savings amounts change mid-session.
+  const sortedIds = useMemo(
+    () => [...analyses].sort((a, b) => b.savingsINR - a.savingsINR).map((a) => a.service.id),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [analyses.map((a) => a.service.id).join(",")]
+  );
+  const sorted = sortedIds.map((id) => analyses.find((a) => a.service.id === id)!).filter(Boolean);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-5 pb-20 sm:px-6">
@@ -142,16 +211,90 @@ export function Analysis({
         </div>
       )}
 
-      {/* AI overlap analyzer */}
-      <StackAnalyzer analyses={analyses} residence={residence} billing={billing} />
+      {/* overlap trigger */}
+      {(overlaps.length > 0 || bundles.length > 0) && (
+        <div className="animate-fade-up mt-4 rounded-2xl p-[2px]" style={{ background: "linear-gradient(135deg, #a78bfa, #f59e0b, #34d399, #60a5fa)" }}>
+          <button
+            onClick={openOverlapModal}
+            className="flex w-full items-center justify-between gap-3 rounded-[14px] bg-white/95 px-5 py-4 text-left transition-colors hover:bg-white"
+          >
+            <span className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-violet/10">
+                <Layers className="h-4 w-4 text-accent-violet" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block font-display text-base font-semibold text-surface-950">Are you paying twice?</span>
+                <span className="text-xs text-surface-500">
+                  {overlaps.length > 0 && `${overlaps.length} overlap${overlaps.length > 1 ? "s" : ""}`}
+                  {overlaps.length > 0 && bundles.length > 0 && " · "}
+                  {bundles.length > 0 && `${bundles.length} bundle opportunit${bundles.length > 1 ? "ies" : "y"}`}
+                </span>
+              </span>
+            </span>
+            <span className="flex items-center gap-3 shrink-0">
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-accent-violet/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-violet">
+                ✦ AI powered
+              </span>
+              {redundantINR > 0 && (
+                <span className="rounded-full bg-accent-amber/15 px-3 py-1 text-sm font-semibold text-accent-amber">
+                  ~{inrToLocal(redundantINR, residence)}/mo waste
+                </span>
+              )}
+              <span className="rounded-lg bg-accent-violet px-3 py-1.5 text-sm font-semibold text-white">Review →</span>
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* residency / ToS compliance check */}
+      <ResidencyCheck analyses={analyses} residence={residence} />
+
+      {/* overlap modal */}
+      {showOverlapModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Stack overlap analysis"
+        >
+          {/* backdrop */}
+          <div
+            className="absolute inset-0 bg-surface-950/40 backdrop-blur-sm"
+            onClick={() => setShowOverlapModal(false)}
+          />
+          {/* panel */}
+          <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div className="sticky top-0 flex items-center justify-between border-b border-surface-100 bg-white/95 px-5 py-4 backdrop-blur">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-accent-violet" aria-hidden="true" />
+                <span className="font-display text-base font-semibold text-surface-950">Are you paying twice?</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent-violet/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-violet">
+                  ✦ AI
+                </span>
+              </div>
+              <button
+                onClick={() => setShowOverlapModal(false)}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-100 text-surface-500 hover:bg-surface-200 transition-colors"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="p-5">
+              <StackAnalyzer analyses={analyses} residence={residence} billing={billing} aiFrame={aiFrame} aiFrameLoading={aiFrameLoading} />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* service grid */}
-      <main className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <main className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {sorted.map((a, i) => (
           <ServiceCard
             key={a.service.id}
             analysis={a}
             billing={billing}
+            residence={residence}
             onChangeSource={(code) => onChangeSource(a.service.id, code)}
             onChangePlan={(planId) => onChangePlan(a.service.id, planId)}
             index={i}

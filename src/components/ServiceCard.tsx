@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { AlertTriangle, ArrowRight, ChevronDown, Info } from "lucide-react";
+import { AlertTriangle, ArrowRight, ChevronDown, Info, ShieldAlert } from "lucide-react";
 import { COUNTRIES, type CountryCode } from "@/data/countries";
 import { CATEGORY_META } from "@/data/services";
 import { formatINR, formatMoney, VERDICT_META, type ServiceAnalysis, type Billing } from "@/lib/calc";
+import { residencyRisk } from "@/lib/tos";
 import { BrandIcon } from "./BrandIcon";
 import { CountryPicker } from "./CountryPicker";
 import { Flag } from "./Flag";
@@ -26,14 +27,16 @@ const HURDLE_LABEL: Record<string, string> = {
 interface ServiceCardProps {
   analysis: ServiceAnalysis;
   billing: Billing;
+  residence: CountryCode;
   onChangeSource: (code: CountryCode) => void;
   onChangePlan: (planId: string) => void;
   index: number;
 }
 
-export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, index }: ServiceCardProps) {
+export function ServiceCard({ analysis, billing, residence, onChangeSource, onChangePlan, index }: ServiceCardProps) {
   const [open, setOpen] = useState(false);
   const { service, fromCountry, plan } = analysis;
+  const risk = residencyRisk(service, residence, fromCountry === "IN");
   const verdict = VERDICT_META[analysis.verdict];
   const period = billing === "monthly" ? "/mo" : "/yr";
   const positive = analysis.savingsINR > 0 && analysis.verdict === "switch";
@@ -56,11 +59,11 @@ export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, i
         </span>
       </div>
 
-      {/* tier picker */}
-      <div className="mb-3 flex flex-wrap items-center gap-2 px-5">
+      {/* tier picker — fixed height row so switching tiers doesn't shift the card */}
+      <div className="mb-3 flex min-h-[28px] flex-nowrap items-center gap-2 overflow-x-auto px-5">
         <PlanPicker plans={service.plans} value={plan.id} onChange={onChangePlan} />
         {plan.indiaOnly && (
-          <span className="rounded-md border border-accent-amber/40 bg-accent-amber/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-amber">
+          <span className="shrink-0 rounded-md border border-accent-amber/40 bg-accent-amber/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-amber">
             India-only
           </span>
         )}
@@ -103,11 +106,31 @@ export function ServiceCard({ analysis, billing, onChangeSource, onChangePlan, i
         </div>
       </div>
 
-      {plan.limitation && (
-        <p className="mx-5 mt-2 flex items-start gap-1.5 text-xs leading-snug text-accent-amber">
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {plan.limitation}
-        </p>
+      <div className="mx-5 mt-2 min-h-[1rem]">
+        {plan.limitation && (
+          <p className="flex items-start gap-1.5 text-xs leading-snug text-accent-amber">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {plan.limitation}
+          </p>
+        )}
+      </div>
+
+      {/* residency / ToS exposure */}
+      {risk && (
+        <div
+          className={`mx-5 mt-2 flex items-start gap-1.5 rounded-lg border px-2.5 py-2 text-xs leading-snug ${
+            risk.active
+              ? "border-accent-rose/30 bg-accent-rose/[0.07] text-accent-rose"
+              : "border-accent-amber/30 bg-accent-amber/[0.07] text-accent-amber"
+          }`}
+        >
+          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {risk.active
+              ? `Modelled on India billing — risky while you live in ${COUNTRIES[residence].name}. ${risk.title}.`
+              : `${risk.title} — ${service.name} ties billing to where you live. Best kept on ${COUNTRIES[residence].name} billing.`}
+          </span>
+        </div>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 p-5 pt-4">

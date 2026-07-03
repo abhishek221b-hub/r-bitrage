@@ -215,27 +215,41 @@ export const SERVICES: Service[] = [
     monogram: "N",
     brandColor: "#E50914",
     hurdle: "high",
-    geoBlocked: true,
-    switchMethod: "geo",
+    geoBlocked: false,
+    switchMethod: "account-region",
     hurdleNotes:
-      "Actively geo-enforced. Pricing follows your signup country and household/IP checks flag long-term use from another region. Catalogs differ heavily. Keep your local plan.",
+      "Significant savings but a high-effort switch. You need to cancel your current plan, create a new account with an Indian payment method and Indian IP/VPN, then log back in. Indian catalog differs from US/UK — check your must-watch shows first. Once on Indian billing it stays as long as you pay from an Indian card.",
     plans: [
       {
         id: "standard",
         label: "Standard",
-        blurb: "1080p · 2 screens",
-        prices: { IN: INR(499), US: USD(17.99), UK: GBP(12.99), DE: EUR(13.99), CA: CAD(17.99) },
+        blurb: "1080p · 2 screens · no HDR",
+        prices: { IN: INR(499), US: USD(19.99), UK: GBP(12.99), DE: EUR(13.99), CA: CAD(22.99) },
+      },
+      {
+        id: "standard-ads",
+        label: "Standard with Ads",
+        blurb: "1080p · 2 screens · ads · no HDR",
+        prices: { IN: INR(499), US: USD(8.99), UK: GBP(5.99), DE: EUR(4.99), CA: CAD(7.99) },
       },
       {
         id: "premium",
         label: "Premium",
-        blurb: "4K · 4 screens",
-        prices: { IN: INR(649), US: USD(24.99), UK: GBP(18.99), DE: EUR(19.99), CA: CAD(23.99) },
+        blurb: "4K UHD · 4 screens · HDR · Dolby Vision · Spatial Audio",
+        prices: { IN: INR(649), US: USD(26.99), UK: GBP(18.99), DE: EUR(19.99), CA: CAD(29.99) },
+      },
+      {
+        id: "basic",
+        label: "Basic",
+        blurb: "720p HD · 1 screen · TV + phone",
+        indiaOnly: true,
+        limitation: "India-only tier — 720p, 1 screen, no downloads. No equivalent abroad.",
+        prices: { IN: INR(199) },
       },
       {
         id: "mobile",
         label: "Mobile",
-        blurb: "480p · 1 device",
+        blurb: "480p · 1 screen · phone/tablet only",
         indiaOnly: true,
         limitation: "India-only tier — 480p, phone/tablet only, single device. No equivalent abroad.",
         prices: { IN: INR(149) },
@@ -503,6 +517,42 @@ export const SERVICES: Service[] = [
     ],
   },
 
+  {
+    id: "grok",
+    name: "Grok (SuperGrok)",
+    category: "ai",
+    iconSlug: "x",
+    monogram: "Gk",
+    brandColor: "#000000",
+    hurdle: "none",
+    geoBlocked: false,
+    switchMethod: "none",
+    hurdleNotes:
+      "Flat global USD pricing — SuperGrok is $30/mo or $300/yr regardless of location. Also bundled inside X Premium+ ($22/mo), which adds X's social features. No India arbitrage available.",
+    note: "Grok Heavy (unlimited reasoning) is available as an add-on at higher tiers. Access via grok.com or the X app.",
+    plans: [
+      { id: "supergrok", label: "SuperGrok", prices: { IN: USD(30, 300), US: USD(30, 300), UK: USD(30, 300), DE: USD(30, 300), CA: USD(30, 300) } },
+      { id: "supergrok-heavy", label: "SuperGrok Heavy", prices: { IN: USD(50, 500), US: USD(50, 500), UK: USD(50, 500), DE: USD(50, 500), CA: USD(50, 500) } },
+    ],
+  },
+  {
+    id: "kimi",
+    name: "Kimi AI",
+    category: "ai",
+    iconSlug: "moonshot",
+    monogram: "Ki",
+    brandColor: "#1A6EFF",
+    hurdle: "none",
+    geoBlocked: false,
+    switchMethod: "none",
+    hurdleNotes:
+      "Globally priced in USD. Kimi's free tier is unusually generous (long context, no hard message cap). The paid tier mainly removes rate limits and adds priority access. Worth trying the free tier before subscribing.",
+    note: "Kimi's headline feature is its 2 million token context window — the longest available in any consumer AI product as of mid-2026. Strong for document analysis and research tasks.",
+    plans: [
+      { id: "pro", label: "Pro", prices: { IN: USD(9.99, 99.99), US: USD(9.99, 99.99), UK: USD(9.99, 99.99), DE: USD(9.99, 99.99), CA: USD(9.99, 99.99) } },
+    ],
+  },
+
   // ───────────────────────── CLOUD & STORAGE ─────────────────────────
   {
     id: "google-one",
@@ -571,6 +621,41 @@ export const SERVICES: Service[] = [
     plans: [
       { id: "plus", label: "Plus", blurb: "2 TB", prices: { IN: USD(11.99, 119.88), US: USD(11.99, 119.88), UK: USD(11.99, 119.88), DE: USD(11.99, 119.88), CA: USD(11.99, 119.88) } },
       { id: "professional", label: "Professional", blurb: "3 TB", prices: { IN: USD(19.99, 199.99), US: USD(19.99, 199.99), UK: USD(19.99, 199.99), DE: USD(19.99, 199.99), CA: USD(19.99, 199.99) } },
+    ],
+  },
+
+  {
+    id: "proton",
+    name: "Proton",
+    category: "cloud",
+    iconSlug: "proton",
+    monogram: "Pr",
+    brandColor: "#6D4AFF",
+    hurdle: "none",
+    geoBlocked: false,
+    switchMethod: "none",
+    hurdleNotes:
+      "Proton prices globally in USD/EUR — no India-specific tier. Unlimited bundle ($9.99/mo) bundles Mail+, VPN, Drive (500 GB), Pass and Calendar. No arbitrage possible, but the Unlimited plan is strong value compared to buying VPN + storage separately.",
+    note: "Proton's privacy model (end-to-end encrypted, Swiss jurisdiction) is the main differentiator. Pricing is identical worldwide.",
+    plans: [
+      {
+        id: "mail-plus",
+        label: "Mail Plus",
+        blurb: "15 GB mail",
+        prices: { IN: USD(3.99, 47.88), US: USD(3.99, 47.88), UK: USD(3.99, 47.88), DE: USD(3.99, 47.88), CA: USD(3.99, 47.88) },
+      },
+      {
+        id: "vpn-plus",
+        label: "VPN Plus",
+        blurb: "Proton VPN only",
+        prices: { IN: USD(9.99, 71.88), US: USD(9.99, 71.88), UK: USD(9.99, 71.88), DE: USD(9.99, 71.88), CA: USD(9.99, 71.88) },
+      },
+      {
+        id: "unlimited",
+        label: "Unlimited",
+        blurb: "Mail+VPN+Drive+Pass",
+        prices: { IN: USD(9.99, 107.88), US: USD(9.99, 107.88), UK: USD(9.99, 107.88), DE: USD(9.99, 107.88), CA: USD(9.99, 107.88) },
+      },
     ],
   },
 

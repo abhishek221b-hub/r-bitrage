@@ -14,13 +14,12 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
   return (
     <div className="relative mx-auto w-full max-w-5xl px-5 pb-24 pt-14 sm:pt-20">
       <div className="text-center">
-        <div className="animate-fade-up mb-6 flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan font-display text-xl font-bold text-white shadow-glow">
-            ₹
-          </span>
-          <span className="font-display text-2xl font-bold leading-none">
-            <span className="text-saver">₹</span>
-            <span className="text-surface-950">-bitrage</span>
+        <div className="animate-fade-up mb-6 flex items-center justify-center">
+          <span
+            className="font-display text-5xl font-bold bg-gradient-to-r from-[#6ee7b7] via-[#10b981] to-[#34d399] bg-clip-text text-transparent"
+            style={{ textShadow: "0 0 10px rgba(52,211,153,0.25)" }}
+          >
+            ₹-bitrage
           </span>
         </div>
         <p className="eyebrow animate-fade-up" style={{ animationDelay: "30ms" }}>
@@ -70,20 +69,36 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
           {RESIDENCE_COUNTRIES.map((code, i) => {
             const c = COUNTRIES[code];
             const active = value === code;
-            return (
+            const btn = (
               <button
                 key={code}
                 onClick={() => onSelect(code)}
                 aria-pressed={active}
-                className={`glass glass-hover focus-ring animate-fade-up flex cursor-pointer flex-col items-center gap-3 px-4 py-7 ${
-                  active ? "liquid-glass" : ""
+                className={`glass glass-hover focus-ring animate-fade-up flex h-full w-full cursor-pointer flex-col items-center justify-center gap-3 px-4 py-7 transition-all duration-300 ${
+                  active ? "rounded-[14px] bg-white/90" : ""
                 }`}
                 style={{ animationDelay: `${240 + i * 70}ms` }}
               >
                 <Flag code={code} className="h-9 w-14" />
                 <span className="font-display text-lg font-semibold text-surface-950">{c.name}</span>
-                <span className={`text-sm ${active ? "text-saver" : "text-surface-500"}`}>{c.currency} → INR</span>
+                <span className={`text-sm font-medium ${active ? "text-saver" : "text-surface-500"}`}>{c.currency} → INR</span>
               </button>
+            );
+            return active ? (
+              <div
+                key={code}
+                className="animate-fade-up rounded-2xl p-[2px] h-full"
+                style={{
+                  background: "linear-gradient(135deg, #a78bfa, #f59e0b, #34d399, #60a5fa)",
+                  animationDelay: `${240 + i * 70}ms`,
+                }}
+              >
+                {btn}
+              </div>
+            ) : (
+              <div key={code} className="animate-fade-up h-full" style={{ animationDelay: `${240 + i * 70}ms` }}>
+                {btn}
+              </div>
             );
           })}
         </div>
@@ -93,7 +108,7 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
         <button
           onClick={onContinue}
           disabled={!value}
-          className="btn-primary animate-fade-up px-7 py-3 text-base"
+          className={`animate-fade-up px-7 py-3 text-base transition-all duration-300 ${value ? "btn-primary shadow-glow" : "btn-primary opacity-40 cursor-not-allowed"}`}
           style={{ animationDelay: "540ms" }}
         >
           Begin
@@ -101,7 +116,7 @@ export function StepCountry({ value, onSelect, onContinue }: StepCountryProps) {
         </button>
       </div>
 
-      <ComparisonTable country={value ?? "US"} />
+      <ComparisonTable />
     </div>
   );
 }

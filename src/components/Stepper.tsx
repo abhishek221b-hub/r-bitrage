@@ -1,4 +1,4 @@
-import { Check, ClipboardCheck, CreditCard, Gem, ListChecks, MapPin, type LucideIcon } from "lucide-react";
+import { Check, ClipboardCheck, CreditCard, Gem, ListChecks, MapPin, RotateCcw, type LucideIcon } from "lucide-react";
 
 interface StepDef {
   label: string;
@@ -17,23 +17,35 @@ interface StepperProps {
   current: number;
   maxReached: number;
   onJump: (step: number) => void;
+  onReset: () => void;
 }
 
-export function Stepper({ current, maxReached, onJump }: StepperProps) {
+export function Stepper({ current, maxReached, onJump, onReset }: StepperProps) {
   return (
     <header className="no-print z-40 mt-4 sm:sticky sm:top-4">
       <div className="glass flex items-center gap-4 px-4 py-3 sm:px-6 sm:py-4">
-        <a className="flex shrink-0 items-center gap-2.5" href="#">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-saver to-accent-cyan font-display text-xl font-bold text-white shadow-glow">
-            ₹
-          </span>
-          <span className="hidden font-display text-lg font-semibold leading-none lg:block">
-            <span className="text-saver">₹</span>
-            <span className="text-surface-950">-bitrage</span>
+        <a className="flex shrink-0 items-center" href="#">
+          <span
+            className="font-display text-xl font-bold bg-gradient-to-r from-[#6ee7b7] via-[#10b981] to-[#34d399] bg-clip-text text-transparent"
+            style={{ textShadow: "0 0 8px rgba(52,211,153,0.2)" }}
+          >
+            ₹-bitrage
           </span>
         </a>
 
-        <ol className="ml-auto flex items-center">
+        {current > 0 && (
+          <button
+            type="button"
+            onClick={onReset}
+            title="Start over"
+            className="focus-ring ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-surface-200 bg-white/60 px-3 py-1.5 text-xs font-medium text-surface-500 transition-colors hover:border-surface-300 hover:text-surface-800"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            Reset
+          </button>
+        )}
+
+        <ol className={`flex items-center ${current > 0 ? "" : "ml-auto"}`}>
           {STEPS.map((step, i) => {
             const done = i < current;
             const active = i === current;

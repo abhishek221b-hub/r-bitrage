@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { type CountryCode } from "@/data/countries";
 import { SERVICES } from "@/data/services";
 import { analyzeService, type Billing } from "@/lib/calc";
+import { useFxRates } from "@/hooks/useFxRates";
 import { Analysis } from "@/components/Analysis";
 import { FxTicker } from "@/components/FxTicker";
 import { ReportView } from "@/components/ReportView";
@@ -12,10 +13,6 @@ import { StepServices } from "@/components/StepServices";
 import { StepSources } from "@/components/StepSources";
 import { Stepper } from "@/components/Stepper";
 
-const STORAGE_KEY = "rupeewise-v3";
-
-const DEFAULT_STACK: string[] = [];
-
 interface PersistedState {
   residence: CountryCode | null;
   selected: string[];
@@ -23,39 +20,19 @@ interface PersistedState {
   plans: Record<string, string>;
 }
 
-function loadState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw) as PersistedState;
-      return {
-        residence: p.residence ?? null,
-        selected: p.selected ?? [],
-        sources: p.sources ?? {},
-        plans: p.plans ?? {},
-      };
-    }
-  } catch {
-    /* corrupted state — fall through to defaults */
-  }
-  return { residence: null, selected: DEFAULT_STACK, sources: {}, plans: {} };
-}
+const FRESH_STATE: PersistedState = { residence: null, selected: [], sources: {}, plans: {} };
 
 const VALID_IDS = new Set(SERVICES.map((s) => s.id));
 
 export default function App() {
-  const [state, setState] = useState<PersistedState>(loadState);
+  const [state, setState] = useState<PersistedState>(FRESH_STATE);
   const { residence, selected, sources, plans } = state;
 
-  const initialStep = residence ? (selected.length > 0 ? 3 : 1) : 0;
-  const [step, setStep] = useState(initialStep);
-  const [maxReached, setMaxReached] = useState(initialStep);
+  const [step, setStep] = useState(0);
+  const [maxReached, setMaxReached] = useState(0);
   const [billing, setBilling] = useState<Billing>("monthly");
   const [showReport, setShowReport] = useState(false);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
+  const { rates: liveRates, ratesKey } = useFxRates();
 
   const goto = (s: number) => {
     setStep(s);
@@ -77,7 +54,9 @@ export default function App() {
         const service = SERVICES.find((s) => s.id === id)!;
         return analyzeService(service, plans[id], effectiveSources[id], billing);
       });
-  }, [selected, plans, effectiveSources, billing]);
+  // ratesKey changes when live FX rates arrive, triggering recomputation with new rates
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, plans, effectiveSources, billing, ratesKey]);
 
   const setResidence = (code: CountryCode) => setState((s) => ({ ...s, residence: code }));
 
@@ -111,7 +90,7 @@ export default function App() {
     return (
       <div className="min-h-screen">
         <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-          <FxTicker />
+          <FxTicker live={liveRates} />
         </div>
         <StepCountry value={residence} onSelect={setResidence} onContinue={() => goto(1)} />
         <SiteFooter />
@@ -121,8 +100,8 @@ export default function App() {
 
   return (
     <div className="mx-auto min-h-screen max-w-7xl px-4 sm:px-6">
-      <Stepper current={step} maxReached={maxReached} onJump={goto} />
-      <FxTicker />
+      <Stepper current={step} maxReached={maxReached} onJump={goto} onReset={() => { setState(FRESH_STATE); setStep(0); setMaxReached(0); window.scrollTo({ top: 0 }); }} />
+      <FxTicker live={liveRates} />
 
       {step === 1 && (
         <StepServices selected={selected} onToggle={toggleService} onBack={() => goto(0)} onContinue={() => goto(2)} />
